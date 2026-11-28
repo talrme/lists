@@ -1,5 +1,11 @@
 # Verification — November 28, 2026
 
+## Visible Grocery View Controls
+
+Moved View by and Store out of the drawer to a clearly labeled control row below shopping items/empty state, above Saved lists/Recent shops. View by is now a native Category / Store aisle select rather than an unlabeled state-changing button. Store selection and ordering retain their device-local preferences; Any store uses categories, and aisle selection without a store reverts and focuses the store picker. The add/list area remains uncluttered, and the meal tab hides shopping-only controls. Updated guide/current docs.
+
+Passed grocery workflows and bottom-placement/overflow checks at 80 width/style/palette combinations, meal plan at 60 combinations, refresh navigation/account-scope checks, offline shell and automatic updates. Phone screenshot inspected. App66/CSS43/groceries5/grocery-CSS4/worker46 load guide23. No backend/rules/data changes or production data writes. Browser emulation only, not physical-device testing.
+
 ## Refresh Location and Meal Keyboard Entry
 
 The current browser tab remembers category, To-do view and grocery subtab in sessionStorage scoped to UID/household/environment. Restore happens once on workspace readiness, never on repeated ready callbacks, during loading/reset or in preview. Only validated navigation enums are retained, not drafts/text. Fresh tabs without a saved location retain the Today default. Existing foreground-resume behavior is unchanged. Grocery tab restoration never focuses a text field.

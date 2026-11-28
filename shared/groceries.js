@@ -26,13 +26,13 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
  function selectView(view,remember=true){view=view==='meals'?'meals':'shopping';press.cancel();shopping.hidden=view!=='shopping';mealHost.hidden=view!=='meals';tabs.querySelectorAll('button').forEach(button=>{const selected=button.dataset.groceryView===view;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});if(view==='meals')mealPlan.receive(data.rows);else void mealPlan.flush();if(remember)onViewChange(view);}
  tabs.onclick=event=>{const button=event.target.closest('[data-grocery-view]');if(button)selectView(button.dataset.groceryView);};
  tabs.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const buttons=[...tabs.querySelectorAll('button')],current=buttons.indexOf(document.activeElement),index=event.key==='Home'?0:event.key==='End'?1:(current+1)%2;selectView(buttons[index].dataset.groceryView);buttons[index].focus();};
- menu.innerHTML=`<div class="grocery-toolbar"><label class="grocery-store-label">${icon('store')}<select id="grocery-store" aria-label="Shopping store"></select></label><button type="button" class="text-button" id="grocery-sort">${icon('route')}<span>By category</span></button></div>`+[['meals','calendar-days','Meal plan'],['catalog','library','Item catalog'],['lists','notebook-tabs','Saved lists'],['stores','store','Stores & aisles'],['history','history','Purchase history']].map(([id,glyph,name])=>`<button data-grocery-action="${id}">${icon(glyph)}${name}</button>`).join('');
- menu.querySelector('.grocery-toolbar').addEventListener('click',event=>event.stopPropagation());
+ const viewControls=document.createElement('div');viewControls.className='grocery-view-controls';viewControls.setAttribute('role','group');viewControls.setAttribute('aria-label','Shopping list view');viewControls.innerHTML='<label>View by<select id="grocery-sort" aria-label="View groceries by"><option value="category">Category</option><option value="store">Store aisle</option></select></label><label>Store<select id="grocery-store" aria-label="Shopping store"></select></label>';shopping.querySelector('.grocery-bottom').before(viewControls);
+ menu.innerHTML=[['meals','calendar-days','Meal plan'],['catalog','library','Item catalog'],['lists','notebook-tabs','Saved lists'],['stores','store','Stores & aisles'],['history','history','Purchase history']].map(([id,glyph,name])=>`<button data-grocery-action="${id}">${icon(glyph)}${name}</button>`).join('');
  function render(){
   if(press.isActive())return;
-  const available=stores();if(selectedStore&&!available.some(store=>store.id===selectedStore))selectedStore='';
+  const available=stores();if(selectedStore&&!available.some(store=>store.id===selectedStore))selectedStore='';if(!selectedStore)sort='category';
   const select=$('#grocery-store'),markup='<option value="">Any store</option>'+available.map(store=>`<option value="${esc(store.id)}">${esc(store.name)}</option>`).join('');if(select.innerHTML!==markup)select.innerHTML=markup;select.value=selectedStore;
-  $('#grocery-sort span').textContent=sort==='store'?'By aisle':'By category';$('#grocery-sort').setAttribute('aria-pressed',String(sort==='store'));
+  $('#grocery-sort').value=sort;
   $('#grocery-status').textContent=data.error||(data.loading?'Loading groceries…':'');
   const locationList=available.find(store=>store.id===selectedStore)?.locations||[],byLocation=sort==='store'&&!!selectedStore,groups=new Map(),base=catalog();
   for(const row of active()){
@@ -69,7 +69,7 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
  $('#grocery-name').oninput=showSuggestions;
  $('#grocery-add').addEventListener('click',async event=>{const button=event.target.closest('[data-grocery-suggestion]');if(button){try{await addItem(catalog().find(item=>item.id===button.dataset.grocerySuggestion));}catch(error){failed(error);}}});
  $('#grocery-store').onchange=event=>{selectedStore=event.target.value;remember();render();};
- $('#grocery-sort').onclick=()=>{if(!selectedStore&&sort!=='store'){notify('Choose a store to sort by its aisles.');$('#grocery-store').focus();return;}sort=sort==='store'?'category':'store';remember();render();};
+ $('#grocery-sort').onchange=event=>{if(!selectedStore&&event.target.value==='store'){event.target.value=sort;notify('Choose a store to sort by its aisles.');$('#grocery-store').focus();return;}sort=event.target.value;remember();render();};
  host.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.groceryAction){action(button.dataset.groceryAction);return;}

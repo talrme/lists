@@ -3,11 +3,10 @@
 .grocery-view-tabs>button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:600}
 .grocery-view-tabs>button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
 .grocery-shopping-panel .grocery-compose{margin-left:0}
-#grocery-menu .grocery-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 6px;padding:0 13px 8px;border-bottom:1px solid var(--line)}
-#grocery-menu .grocery-store-label{gap:13px}
-#grocery-menu .grocery-store-label select{font-size:13px}
-#grocery-menu #grocery-sort{display:flex;align-items:center;gap:13px;min-height:44px;padding:8px 0;text-align:left;font-size:13px;white-space:normal}
-#grocery-menu #grocery-sort svg{width:18px;height:18px}
+.grocery-view-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.grocery-view-controls>label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 130px;font-size:12px;color:var(--muted)}
+.grocery-view-controls>label:last-child{flex-grow:2}
+.grocery-view-controls select{width:100%;min-width:0;min-height:44px;padding:8px 28px 8px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .meal-plan{min-width:0}
 .meal-plan-row{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start;border-bottom:1px solid var(--line);padding:8px 2px}
 .meal-plan-date{display:flex;flex-direction:column;gap:3px;padding:9px 0;font-size:12px;min-width:0;color:var(--ink);cursor:text}
