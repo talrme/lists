@@ -1,5 +1,13 @@
 # Verification — November 28, 2026
 
+## Refresh Location and Meal Keyboard Entry
+
+The current browser tab remembers category, To-do view and grocery subtab in sessionStorage scoped to UID/household/environment. Restore happens once on workspace readiness, never on repeated ready callbacks, during loading/reset or in preview. Only validated navigation enums are retained, not drafts/text. Fresh tabs without a saved location retain the Today default. Existing foreground-resume behavior is unchanged. Grocery tab restoration never focuses a text field.
+
+Plain meal Enter saves and synchronously focuses the next calendar day's field; Shift+Enter inserts a newline. IME composition/other modified Enter remain native. The final day's Enter saves in place without expanding the ten-day range. Scope reset removes keyboard handlers as well as draft timers.
+
+Passed phone/desktop refresh tests for all categories, Later/Waiting, meal tab, no autofocus, account/household/environment isolation, malformed session fallback and repeated readiness. Meal tests passed actual Enter through Saturday/Sunday/Monday/Tuesday, Shift+Enter multiline persistence, last-day behavior, composition safety and prior draft/sync/layout checks (60 combinations). Also passed 80 pure tests, groceries (80 layouts), production (80), phone UX (30), offline shell, automatic updates and actual SDK/demo-emulator household/offline/privacy regressions. No production data writes or rules changes. App65/CSS43/groceries4/meal-plan2/worker45 load guide22. Browser emulation only, not physical-device testing.
+
 ## Quieter Grocery Header
 
 Moved the shopping-store picker and category/aisle ordering into the grocery hamburger menu, above its existing actions. They keep the menu open while adjusting the view and preserve the existing device-local preferences. Removed the duplicate top Saved lists icon; the drawer and bottom Saved lists actions remain. Shopping now goes directly from the add field to category headings/items, while the Shopping list / Meal plan tabs remain unchanged. Updated the guide and current docs. No task, grocery-data, queue, rule or permission changes.

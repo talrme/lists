@@ -49,11 +49,18 @@ export function createMealPlan({host,send,readOnly,context,notify}){
     entry={day,row,input,error,remote:'',dirty:false,saving:false,version:0,timer:null};entries.set(day,entry);
     input.oninput=()=>{entry.version++;entry.dirty=true;error.textContent='';fit(input);clearTimeout(entry.timer);entry.timer=setTimeout(()=>void save(entry),500);};
     input.onblur=()=>{if(entry.dirty)void save(entry);else refresh(entry);if(!mealDays().includes(entry.day))render();};
+    input.onkeydown=event=>{
+     if(event.key!=='Enter'||event.shiftKey||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||event.keyCode===229)return;
+     event.preventDefault();if(readOnly())return;
+     const fields=[...host.querySelectorAll('textarea')],next=fields[fields.indexOf(input)+1];
+     void save(entry);if(next&&!next.disabled){next.focus();next.scrollIntoView({block:'nearest'});}
+    };
    }
    const date=new Date(day+'T12:00:00Z'),label=entry.row.querySelector('label');
    label.querySelector('strong').textContent=day===today?'Today':day===addDays(today,1)?'Tomorrow':new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}).format(date);
    label.querySelector('span').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(date);
    entry.input.setAttribute('aria-label','Meals for '+day);
+   entry.input.enterKeyHint=index===days.length-1?'done':'next';
    if(host.children[index]!==entry.row)host.insertBefore(entry.row,host.children[index]||null);refresh(entry);
   });
  }
@@ -62,6 +69,6 @@ export function createMealPlan({host,send,readOnly,context,notify}){
   flush:()=>Promise.all([...entries.values()].map(save)),
   hasDraft:()=>[...entries.values()].some(entry=>entry.dirty),
   discard(){for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.value=entry.remote;entry.error.textContent='';fit(entry.input);}},
-  reset(){generation++;for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.onblur=null;entry.input.oninput=null;}entries.clear();pending.clear();records.clear();host.replaceChildren();busy();}
+  reset(){generation++;for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.onblur=null;entry.input.oninput=null;entry.input.onkeydown=null;}entries.clear();pending.clear();records.clear();host.replaceChildren();busy();}
  };
 }

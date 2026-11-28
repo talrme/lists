@@ -4,11 +4,13 @@
 
 Phone-first private and shared lists for Tal and Sophie, with Google sign-in, Firestore syncing, and offline support. To-do and household Groceries have dedicated workflows; Movies and Other lists have basic tracking.
 
+Refreshing the current tab restores its section, To-do view and Shopping list / Meal plan tab. This navigation memory stays in that browser tab, separated by account, household and environment; it does not reopen forms or store task/meal text. A fresh tab without navigation history starts in To-do Today.
+
 ## Groceries
 
 Groceries is one household shopping list, without private items or assignments. Add by typing or choosing a categorized suggestion. The starter catalog contains 399 curated options from the supplied grocery export and 13 labeled added staples. It does not prefill the shopping list or invent purchases. Previous generic grocery tasks are untouched, but not used by this new workflow.
 
-**Meal plan** is the second tab beside Shopping list, also reachable from the grocery menu and settings. It shows today and the next nine calendar days. Tap a day's text area to enter one or several meals; changes save automatically after a brief typing pause or when you leave the field. Everyone in the household shares the same plan. Clear the text to clear that day. Dates stay fixed as the window rolls forward; older plans are retained, not moved or deleted. The plan uses the grocery offline queue and does not automatically add ingredients to your shopping list. If two people edit the same day, the last uploaded text wins.
+**Meal plan** is the second tab beside Shopping list, also reachable from the grocery menu and settings. It shows today and the next nine calendar days. Tap a day's text area to enter one or several meals; changes save automatically after a brief typing pause or when you leave the field. Enter saves and moves to the next day; Shift+Enter inserts a line break. Enter on the final day saves without adding more days. Everyone in the household shares the same plan. Clear the text to clear that day. Dates stay fixed as the window rolls forward; older plans are retained, not moved or deleted. The plan uses the grocery offline queue and does not automatically add ingredients to your shopping list. If two people edit the same day, the last uploaded text wins.
 
 At quantity one, tap the small package icon to reveal quantity controls; larger quantities show steppers. Tap the item name to edit quantity, unit, category and notes. Checking Purchased means the **whole listed quantity**. Undo restores it only if it has not changed or been re-added. Adding an already-listed item offers an explicit increase, not a silent duplicate.
 

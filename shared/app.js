@@ -1,6 +1,6 @@
 import {config} from '../config.js?v=lists-95c4f';
 import {dayKey,addDays,taskDraft,schedule,inView,shortDate,taskDay,taskOrder,insertionOrder,creationOrder,assignedTo,unassigned,candidateTasks,dateTiming} from './core.js?v=organizer1';
-import {createGroceries} from './groceries.js?v=3';
+import {createGroceries} from './groceries.js?v=4';
 import {openAsanaReview} from './asana-review.js?v=1';
 import {openAsanaImport} from './asana-import.js?v=1';
 import {isAdministrator} from './households.js?v=sharing2';
@@ -10,7 +10,7 @@ import {labels as effectLabels,presets as animationPresets,restore as restoreAni
 import {taskGestures} from './gestures.js?v=10';
 import {completionPress as bindCompletionPress} from './completion-press.js?v=1';
 import {createNotices} from './notices.js?v=3';
-import {guideMarkup} from './guide.js?v=21';
+import {guideMarkup} from './guide.js?v=22';
 import {setupUpdates} from './updates.js?v=6';
 import {drawerSwipe,modalViewport} from './mobile-ui.js?v=2';
 import {selectedTask,normalizeSelection} from './visibility.js?v=1';
@@ -48,6 +48,22 @@ let user=null,signedInAccount=null,preview=null,members={},profiles={},tasks=[],
 let today=dayKey(Date.now(),config.timeZone),picks=[],dailyState=null,picking=false,pickedDay='',pickedPool='',busy=new Set(),ready=false,pendingCreation=null,spaceEpoch=0,renderedLayout='';
 let households=[],currentSpace={id:config.space},inlineEditor=null,composerFields=null,installManifest=null;
 let grocery=null;
+let navigationScope='',navigationValue='';
+function navigationKey(){return JSON.stringify(['lists-navigation-v1',user?.uid,currentSpace.id,config.environment]);}
+function rememberNavigation(){
+ if(!ready||preview||!user||navigationScope!==navigationKey())return;
+ const value=JSON.stringify({category,view,groceryView:grocery.currentView()});if(value===navigationValue)return;
+ try{sessionStorage.setItem(navigationScope,value);navigationValue=value;}catch{}
+}
+function restoreNavigation(){
+ if(preview||!user)return;const key=navigationKey();if(navigationScope===key)return;navigationScope=key;navigationValue='';
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(key)||'null');if(!saved||!Object.hasOwn(names,saved.category))return;
+  category=saved.category;view=category==='todo'&&['today','upcoming','later','waiting','done','someday'].includes(saved.view)?saved.view:category==='todo'?'today':saved.view==='done'?'done':'later';
+  if(view==='someday'&&!accountSettings.showSomeday)view='today';
+  grocery.restoreView(saved.groceryView);composerFields.reset(composerMode());
+ }catch{}
+}
 let completionPress=null,gestures=null,lastRealSpace='',editorTransition=false,skipDropAnimation=false;
 let revealedTask=null,highlightedTask=null,highlightTimer=null;
 let tags=[],accountSettings={...accountDefaults},metadataPending=false;
@@ -142,7 +158,7 @@ function taskHeading(form){
 dayControls.className='day-controls';dayControls.innerHTML=`<button type="button" data-days="more" aria-expanded="false" aria-controls="task-list">${icon('calendar-range')}<span id="expand-days-label">Show 5 days</span>${icon('chevron-down')}</button><button type="button" data-days="today" aria-expanded="true" aria-controls="task-list" hidden>${icon('calendar-check')}<span>Show today only</span>${icon('chevron-up')}</button>`;$('#empty-state').after(dayControls);
 const notices=createNotices({host:$('#toast'),write:(...args)=>store.write(...args),epoch:()=>spaceEpoch,readOnly:()=>!!preview,errorText,motion});
 const groceryHost=document.createElement('section');groceryHost.id='grocery-workspace';groceryHost.hidden=true;$('#workspace').append(groceryHost);
-grocery=createGroceries({host:groceryHost,getStore:()=>store,open,close,confirmAction,notify,motion,readOnly:()=>!!preview,context:()=>spaceEpoch,getPrefs:()=>prefs,persist});
+grocery=createGroceries({host:groceryHost,getStore:()=>store,open,close,confirmAction,notify,motion,readOnly:()=>!!preview,context:()=>spaceEpoch,getPrefs:()=>prefs,persist,onViewChange:rememberNavigation});
 $('#navigation-drawer nav').append(grocery.menu);
 document.addEventListener('error',event=>{const image=event.target;if(image.tagName==='IMG'&&image.closest('.avatar')){image.hidden=true;image.nextElementSibling?.removeAttribute('hidden');}},true);
 function notify(message,undo=null){
@@ -242,6 +258,7 @@ function rowMarkup(task,waitingCopy=false,displayLane=view){
   return `<div class="task-summary">${!right?check:''}<button ${pendingCompletions.has(task.id)?'disabled':''} class="task-content" aria-keyshortcuts="Alt+M" data-edit="${esc(task.id)}" aria-expanded="${inlineEditor?.id===task.id}"><span class="task-title"><span class="task-name">${esc(task.title)}</span>${task.waiting&&!waitingCopy&&view!=='waiting'?'<span class="waiting-badge" role="img" aria-label="Waiting for a response" title="Waiting for a response">'+waitingIcon()+'</span>':''}</span>${hasDetails?`<span class="task-excerpt">${esc(task.description.trim().replace(/\s+/g,' '))}</span>`:''}${metadata.length?`<span class="task-meta">${metadata.map(esc).join(' · ')}</span>`:''}</button>${resolvedTags.length?`<div class="row-tags">${resolvedTags.slice(0,2).map(tag=>`<button type="button" class="tag-chip" data-filter-tag="${esc(tag.id)}">${esc(tag.name)}</button>`).join('')}${resolvedTags.length>2?`<button type="button" class="tag-chip" data-edit="${esc(task.id)}" aria-label="See all tags for ${esc(task.title)}">+${resolvedTags.length-2}</button>`:''}</div>`:''}${suggestion?`<button type="button" class="text-button not-today" data-skip-later="${esc(task.id)}" aria-label="Not today: ${esc(task.title)}" title="Keep in Later and use today’s suggestion" ${preview||busy.has(task.id)?'disabled':''}>${icon('corner-down-left')}<span>Not today</span></button>`:''}${task.visibility==='shared'?avatar(task.assigneeUid,members,profiles):''}${category==='todo'&&!task.completed&&!task.someday&&quickActionsVisible()?`<button data-quick="week" data-id="${esc(task.id)}" class="icon-button defer-task" aria-label="${rowView==='upcoming'||rowView==='later'?'Move to Today':'Punt to Week'} ${esc(task.title)}" title="${rowView==='upcoming'||rowView==='later'?'Move to Today':'Punt to Week'}" ${preview||busy.has(task.id)?'disabled':''}>${icon(rowView==='upcoming'||rowView==='later'?'list-start':'corner-up-right')}</button>`:''}${right?check:''}</div>`;
 }
 function render(){
+  rememberNavigation();
   const shopping=category==='grocery';grocery?.show(shopping);$('#composer').hidden=shopping;$('#task-list').hidden=shopping;$('.list-heading').hidden=shopping;if(shopping)dayControls.hidden=true;
   if(shopping){sectionAdd.render([]);completedToday.reset();desktopFinder.setVisible(false);renderedLayout='';document.body.classList.remove('desktop-board','merged-board');$('#empty-state').hidden=true;updateNavigation();document.querySelectorAll('[data-category]').forEach(button=>button.toggleAttribute('aria-current',button.dataset.category===category));return;}
   if(!user||gestures?.isActive()||completionPress?.isActive())return;
@@ -589,7 +606,7 @@ function householdPicker(){return `<label class="field">Household<select id="hou
 function bindDaysSetting(){
  if($('#days-shown'))bindDayWheel($('#days-shown'),prefs.extendedDays,value=>{prefs.extendedDays=value;if(prefs.daysShown>1)prefs.daysShown=Math.max(boardVisible()?2:1,value);persist();render();});
 }
-function resetWorkspace(){preferencesReady=false;baselineSaving='';baselineAttempt='';sectionAdd.reset();completedToday.reset();clearTimeout(columnTimer);$('#task-list').classList.remove('column-transition');$('#empty-state').after(dayControls);revealedTask=null;highlightedTask=null;clearTimeout(highlightTimer);desktopFinder.reset();desktopFinder.setVisible(false);grocery?.reset();grocery?.show(false);completionPress?.cancel();tags=[];pendingCompletions.clear();notices.clear();inlineEditor?.form.remove();inlineEditor=null;ready=false;picks=[];dailyState=null;renderedLayout='';picking=false;pickedDay='';spaceEpoch++;tasks=[];members={};profiles={};category='todo';view='today';pendingCreation=null;$('#new-title').value='';composerFields.reset();$('#task-list').replaceChildren();updateNavigation();}
+function resetWorkspace(){navigationScope='';navigationValue='';preferencesReady=false;baselineSaving='';baselineAttempt='';sectionAdd.reset();completedToday.reset();clearTimeout(columnTimer);$('#task-list').classList.remove('column-transition');$('#empty-state').after(dayControls);revealedTask=null;highlightedTask=null;clearTimeout(highlightTimer);desktopFinder.reset();desktopFinder.setVisible(false);grocery?.reset();grocery?.show(false);completionPress?.cancel();tags=[];pendingCompletions.clear();notices.clear();inlineEditor?.form.remove();inlineEditor=null;ready=false;picks=[];dailyState=null;renderedLayout='';picking=false;pickedDay='';spaceEpoch++;tasks=[];members={};profiles={};category='todo';view='today';pendingCreation=null;$('#new-title').value='';composerFields.reset();$('#task-list').replaceChildren();updateNavigation();}
 function switchHousehold(id){if(!id||!store?.selectSpace)return;close();const url=new URL(location.href);url.searchParams.set('household',id);history.replaceState(null,'',url);store.selectSpace(id);}
 function updateInstallManifest(){
   const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.set('household',currentSpace.id);const root=appRoot;
@@ -778,7 +795,7 @@ async function start(){
       loading(){resetWorkspace();close();accessGate('Loading household…');},
       unavailable(message){resetWorkspace();if(!$('#dialog').classList.contains('settings-modal'))close();accessGate(message);},
       members(value,details={}){members=value;profiles=details;updatePeople();render();},
-      ready(){ready=true;showWorkspace();void dailyPick();requestedImport();},
+      ready(){ready=true;restoreNavigation();showWorkspace();void dailyPick();requestedImport();},
       error(error){status(errorText(error));const region=$('#access-error');if(region)region.textContent=errorText(error)+(isAdministrator(signedInAccount)?' Open Settings → Admin after publishing the updated rules.':' Ask your household administrator to check your Google email invitation.');else notify(errorText(error));},
     });
   }catch(error){gate('Could not connect to Google sign-in. Check your connection and try again.',`<button class="primary" onclick="location.reload()">Try again</button>`);status(errorText(error));}
