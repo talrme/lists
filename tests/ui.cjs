@@ -29,6 +29,7 @@ async function scheduleView(page,view){
 async function menuAction(page,action){
  await page.locator('#open-menu').click();await page.locator(`#navigation-drawer [data-menu-action=${action}]`).click();await page.locator('#navigation-drawer').waitFor({state:'hidden'});
 }
+async function groceryAction(page,action){await page.locator('#open-menu').click();await page.locator(`#grocery-menu [data-grocery-action=${action}]`).click();await page.locator('#navigation-drawer').waitFor({state:'hidden'});}
 async function editorMode(page,mode){
   await menuAction(page,'settings');await section(page,'list-settings');await page.locator(`[data-editor-mode=${mode}]`).click();await page.getByRole('button',{name:'Done',exact:true}).click();
 }
@@ -56,4 +57,4 @@ async function mockBackend(page,base){
     }
   `}));
 }
-module.exports={dismissNotice,days,quickActions,section,options,assign,add,scope,scheduleView,editorMode,extended,menuAction,move,mockBackend};
+module.exports={dismissNotice,days,quickActions,section,options,assign,add,scope,scheduleView,editorMode,extended,menuAction,groceryAction,move,mockBackend};

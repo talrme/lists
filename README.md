@@ -16,7 +16,7 @@ At quantity one, tap the small package icon to reveal quantity controls; larger 
 
 **Menu -> Item catalog** manages names, aliases, default quantities/units, categories, archive status and per-store locations. New typed shopping items join the household catalog automatically. Initial catalog options are public app assets; household edits, new items, saved lists and purchases are protected by household membership.
 
-Initial stores are **Trader Joe's · Emeryville** and **Berkeley Bowl**; no branch or aisle numbers are guessed. Under **Stores & aisles**, add locations in walking order and move them up/down. Assign each item's locations through Item catalog. Choose a store and switch category/aisle ordering. Unmapped items always remain visible.
+Initial stores are **Trader Joe's · Emeryville** and **Berkeley Bowl**; no branch or aisle numbers are guessed. Under **Stores & aisles**, add locations in walking order and move them up/down. Assign each item's locations through Item catalog. Choose your store and category/aisle ordering in the hamburger menu; these controls stay off the main shopping list. Saved lists is also in the menu. Unmapped items always remain visible.
 
 **Recent shops** groups purchases by Pacific calendar day across all stores, with no trip-end step or minimum count. Open a day to select items to buy again. Frequently bought means present on at least three of the last ten shopping days currently loaded. The newest 300 purchases load initially; older history is fetched on demand. The recent view shows three shopping days at a time.
 

@@ -1,5 +1,11 @@
 # Verification — November 28, 2026
 
+## Quieter Grocery Header
+
+Moved the shopping-store picker and category/aisle ordering into the grocery hamburger menu, above its existing actions. They keep the menu open while adjusting the view and preserve the existing device-local preferences. Removed the duplicate top Saved lists icon; the drawer and bottom Saved lists actions remain. Shopping now goes directly from the add field to category headings/items, while the Shopping list / Meal plan tabs remain unchanged. Updated the guide and current docs. No task, grocery-data, queue, rule or permission changes.
+
+Passed grocery CRUD/menu/sorting and drawer overflow checks across 80 width/style/palette layouts, meal-plan checks across 60, phone UX across 30, production layouts across 80, offline-shell and automatic-update checks. Actual SDK/demo-emulator household, saved-list, purchase/Undo and offline meal-plan tests also passed. The first production run timed out clicking an unrelated editor Cancel button; an unchanged rerun passed. Phone shopping/menu and settled desktop screenshots inspected. App64/CSS43/groceries3/worker44 load guide21. Browser emulation only, not physical-device testing. No production data writes.
+
 ## Shared Ten-Day Meal Plan
 
 Groceries now opens with Shopping list / Meal plan tabs. The meal plan is ten flat calendar-date rows, Pacific today plus nine, with one optional multiline text area per day. Autosave uses the existing household grocery command queue after a 500ms pause or blur; blank text clears the date. Dates remain fixed across midnight, and old records are retained. No ingredient automation, private settings, extra meal slots or new collections. Menu and grocery settings offer the same destination. Shopping drafts survive tab switches; loading/error status remains visible in either tab.

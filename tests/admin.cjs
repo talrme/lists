@@ -126,8 +126,8 @@ const BASE=process.env.LISTS_TEST_URL||'http://127.0.0.1:5195/lists/',PROJECT='d
   await sophie.reload();await sophie.locator('#workspace').waitFor();await sophie.locator('[data-category=grocery]').click();await sophie.waitForFunction(()=>document.querySelector('#grocery-items [data-grocery-quantity]')?.textContent==='3');
   await sophieContext.setOffline(false);await tal.waitForFunction(()=>document.querySelector('#grocery-items [data-grocery-quantity]')?.textContent==='3');await sophie.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
   await talGrocery.locator('[data-complete]').click();await sophieGrocery.waitFor({state:'detached'});await tal.locator('.task-notice .toast-undo').last().click();await sophieGrocery.waitFor();
-  await tal.locator('#grocery-lists').click();await tal.locator('#save-shopping-list').click();await tal.locator('.grocery-form [name=name]').fill('Synthetic shared staples');await tal.locator('.grocery-form [type=submit]').last().click();await tal.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
-  await sophie.locator('#grocery-lists').click();await sophie.getByText('Synthetic shared staples',{exact:true}).waitFor();await sophie.locator('#dialog [data-close]').first().click();
+  await ui.groceryAction(tal,'lists');await tal.locator('#save-shopping-list').click();await tal.locator('.grocery-form [name=name]').fill('Synthetic shared staples');await tal.locator('.grocery-form [type=submit]').last().click();await tal.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
+  await ui.groceryAction(sophie,'lists');await sophie.getByText('Synthetic shared staples',{exact:true}).waitFor();await sophie.locator('#dialog [data-close]').first().click();
   const groceryPurchase=page=>page.evaluate(()=>window.__testStore.groceryCommand({action:'purchase',itemId:'item--c-synthetic-grocery-apple',purchaseId:crypto.randomUUID(),storeId:'berkeley-bowl'}));
   await Promise.all([groceryPurchase(tal),groceryPurchase(sophie)]);
   for(const page of [tal,sophie])await page.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
