@@ -1,4 +1,12 @@
-# Verification — November 26, 2026
+# Verification — November 28, 2026
+
+## Shared Ten-Day Meal Plan
+
+Groceries now opens with Shopping list / Meal plan tabs. The meal plan is ten flat calendar-date rows, Pacific today plus nine, with one optional multiline text area per day. Autosave uses the existing household grocery command queue after a 500ms pause or blur; blank text clears the date. Dates remain fixed across midnight, and old records are retained. No ingredient automation, private settings, extra meal slots or new collections. Menu and grocery settings offer the same destination. Shopping drafts survive tab switches; loading/error status remains visible in either tab.
+
+The owner confirmed publication of rules-only commit f595723 before the client release. This is owner confirmation, not independent live-rules verification. Passed all 166 rule checks in a demo emulator. Actual Firebase SDK/demo-emulator checks passed two-account meal arrival/edit/clear and offline cold reload/reconnect through the durable grocery queue, alongside existing task, metadata, household, privacy, purchase and Undo regressions. No production data writes.
+
+Passed 80 pure tests; meal UI checks at 60 width/style/palette combinations, no autofocus or overflow, multiline save/clear/reload, remote updates preserving draft/focus/cursor, trailing-space preservation while typing, rapid successive edits, local-save failure/retry, scope reset, read-only protection, tab keyboard controls, drawer/settings links and calendar rollover. Phone and desktop screenshots inspected. Grocery regressions (80 layouts), production (80), phone UX (30), guide (60), offline-shell and automatic-update suites passed. Worker precache explicitly includes meal-plan.js. App63/CSS43/groceries2/worker43 load meal-plan1 and guide20. Browser emulation only, not physical-device testing.
 
 ## Expanded-Only Completed Heading
 

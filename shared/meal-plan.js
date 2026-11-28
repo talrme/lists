@@ -1,0 +1,67 @@
+import {dayKey,addDays,validDay} from './core.js?v=organizer1';
+import {docId} from './grocery-core.js?v=1';
+
+export function mealDays(start=dayKey()){
+ if(!validDay(start))throw new Error('Choose a valid meal date.');
+ return Array.from({length:10},(_,index)=>addDays(start,index));
+}
+
+export function mealCommand(day,text){
+ if(!validDay(day)||typeof text!=='string'||text.length>1000)throw new Error('Use a valid date and up to 1,000 characters per day.');
+ return {action:'write',rows:[{id:docId('meal',day),key:day,type:'meal',kind:'patch',value:{text:text.trim()}}]};
+}
+
+export function createMealPlan({host,send,readOnly,context,notify}){
+ const entries=new Map(),pending=new Set();let generation=0,records=new Map();
+ host.classList.add('meal-plan');host.setAttribute('aria-label','Meal plan');
+ const busy=()=>host.toggleAttribute('data-saving',pending.size>0);
+ function fit(input){if(!input.getClientRects().length)return;input.style.height='auto';input.style.height=Math.max(44,input.scrollHeight)+'px';}
+ function refresh(entry){
+  entry.remote=records.get(entry.day)?.value?.text||'';
+  if(!entry.dirty&&!entry.saving&&document.activeElement!==entry.input)entry.input.value=entry.remote;
+  entry.input.disabled=readOnly();fit(entry.input);
+ }
+ async function save(entry){
+  clearTimeout(entry.timer);if(!entry.dirty||entry.saving||readOnly())return;
+  const text=entry.input.value.trim();if(text===entry.remote){entry.dirty=false;if(document.activeElement!==entry.input)entry.input.value=text;return;}
+  const run=generation,epoch=context(),version=entry.version;entry.dirty=false;entry.saving=true;entry.error.textContent='';pending.add(entry);busy();let failed=false;
+  try{
+   await send(mealCommand(entry.day,text));if(run!==generation||epoch!==context())return;
+   entry.remote=text;if(entry.version===version&&document.activeElement!==entry.input)entry.input.value=text;
+  }catch(error){
+   if(run!==generation||epoch!==context())return;failed=true;entry.dirty=true;entry.error.textContent=error.message||'Could not save this meal.';notify('Your meal could not be saved. Its text is still here.');
+  }finally{
+   if(run===generation&&epoch===context()){entry.saving=false;pending.delete(entry);busy();fit(entry.input);if(entry.dirty&&(!failed||entry.version!==version))void save(entry);}
+  }
+ }
+ function render(){
+  const days=mealDays(),wanted=new Set(days),today=days[0];
+  for(const [day,entry] of entries)if(!wanted.has(day)){
+   if(entry.dirty||entry.saving||document.activeElement===entry.input)days.unshift(day);
+   else{clearTimeout(entry.timer);entry.row.remove();entries.delete(day);}
+  }
+  days.forEach((day,index)=>{
+   let entry=entries.get(day);
+   if(!entry){
+    const row=document.createElement('div');row.className='meal-plan-row';row.dataset.mealDay=day;
+    row.innerHTML='<label class="meal-plan-date"><strong></strong><span></span></label><div class="meal-plan-entry"><textarea rows="1" maxlength="1000" placeholder="Add a meal..."></textarea><small class="meal-plan-error" role="alert"></small></div>';
+    const input=row.querySelector('textarea'),error=row.querySelector('small');input.id='meal-'+day;error.id='meal-error-'+day;input.setAttribute('aria-describedby',error.id);row.querySelector('label').htmlFor=input.id;
+    entry={day,row,input,error,remote:'',dirty:false,saving:false,version:0,timer:null};entries.set(day,entry);
+    input.oninput=()=>{entry.version++;entry.dirty=true;error.textContent='';fit(input);clearTimeout(entry.timer);entry.timer=setTimeout(()=>void save(entry),500);};
+    input.onblur=()=>{if(entry.dirty)void save(entry);else refresh(entry);if(!mealDays().includes(entry.day))render();};
+   }
+   const date=new Date(day+'T12:00:00Z'),label=entry.row.querySelector('label');
+   label.querySelector('strong').textContent=day===today?'Today':day===addDays(today,1)?'Tomorrow':new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}).format(date);
+   label.querySelector('span').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(date);
+   entry.input.setAttribute('aria-label','Meals for '+day);
+   if(host.children[index]!==entry.row)host.insertBefore(entry.row,host.children[index]||null);refresh(entry);
+  });
+ }
+ return {
+  render,receive(rows){records=new Map(rows.filter(row=>row.type==='meal').map(row=>[row.key,row]));render();},
+  flush:()=>Promise.all([...entries.values()].map(save)),
+  hasDraft:()=>[...entries.values()].some(entry=>entry.dirty),
+  discard(){for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.value=entry.remote;entry.error.textContent='';fit(entry.input);}},
+  reset(){generation++;for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.onblur=null;entry.input.oninput=null;}entries.clear();pending.clear();records.clear();host.replaceChildren();busy();}
+ };
+}

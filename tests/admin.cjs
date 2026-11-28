@@ -136,6 +136,15 @@ const BASE=process.env.LISTS_TEST_URL||'http://127.0.0.1:5195/lists/',PROJECT='d
   await Promise.all([groceryAgain(tal),groceryAgain(sophie)]);
   for(const page of [tal,sophie])await page.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
   await talGrocery.waitFor();assert.match(await talGrocery.locator('[data-grocery-quantity]').getAttribute('aria-label'),/: 1$/,'Concurrent duplicate adds must not silently increase quantities');
+  // Meals use the same household queue; dates survive partner edits and an offline cold reload.
+  await tal.locator('#grocery-meal-tab').click();await sophie.locator('#grocery-meal-tab').click();
+  const mealDay=await tal.locator('.meal-plan-row').first().getAttribute('data-meal-day'),mealSelector='#meal-'+mealDay;
+  await tal.locator(mealSelector).fill('Synthetic pasta\nSalad');await tal.locator(mealSelector).blur();
+  await sophie.waitForFunction(({selector,text})=>document.querySelector(selector)?.value===text,{selector:mealSelector,text:'Synthetic pasta\nSalad'});await tal.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
+  await sophieContext.setOffline(true);await sophie.locator(mealSelector).fill('Synthetic soup');await sophie.locator(mealSelector).blur();await sophie.waitForFunction(async()=>(await window.__testStore.pendingChanges()).length>0);
+  await sophie.reload();await sophie.locator('#workspace').waitFor();await sophie.locator('[data-category=grocery]').click();await sophie.locator('#grocery-meal-tab').click();assert.equal(await sophie.locator(mealSelector).inputValue(),'Synthetic soup');
+  await sophieContext.setOffline(false);await tal.waitForFunction(({selector,text})=>document.querySelector(selector)?.value===text,{selector:mealSelector,text:'Synthetic soup'});await sophie.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
+  await tal.locator(mealSelector).fill('');await tal.locator(mealSelector).blur();await sophie.waitForFunction(selector=>document.querySelector(selector)?.value==='',mealSelector);await tal.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
   await tal.locator('[data-category=todo]').click();await sophie.locator('[data-category=todo]').click();
   await settings(sophie);assert.equal(await sophie.locator('#settings-admin').count(),0);await sophie.getByRole('button',{name:'Done',exact:true}).click();
   await tal.locator('#composer [data-assignee=test-sophie]').waitFor({state:'attached'});
