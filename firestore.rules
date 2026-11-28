@@ -186,12 +186,14 @@ service cloud.firestore {
             && value.keys().hasOnly(['name','category','quantity','unit','notes','locations','aliases','archived','source']))
           || (data.type == 'list' && groceryName(value) && value.entries is list && value.entries.size() <= 150 && value.archived is bool
             && value.keys().hasOnly(['name','entries','archived']))
+          || (data.type == 'meal' && data.key.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && value.text is string && value.text.size() <= 1000 && value.keys().hasOnly(['text']))
           || (data.type == 'store' && groceryName(value) && value.locations is list && value.locations.size() <= 60 && value.archived is bool
             && value.keys().hasOnly(['name','locations','archived'])));
       }
       match /environments/{environment}/groceries/{id} {
         allow read: if administrator() || member(space);
-        allow create: if member(space) && id.matches('^(item|catalog|list|store)--[a-zA-Z0-9-]{1,160}$')
+        allow create: if member(space) && id.matches('^(item|catalog|list|store|meal)--[a-zA-Z0-9-]{1,160}$')
           && id == request.resource.data.type + '--' + request.resource.data.key
           && validGrocery(request.resource.data) && request.resource.data.rev == 1;
         allow update: if member(space) && validGrocery(request.resource.data)

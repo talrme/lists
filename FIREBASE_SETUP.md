@@ -1,5 +1,9 @@
 # Lists: Firebase Setup
 
+## Meal Plan Preparation
+
+Groceries meal plans add a household-only `meal` record to the existing groceries collection, keyed by calendar date (`meal--YYYY-MM-DD`) with `{text}` up to 1,000 characters. Blank text clears that day. No task schema, new collection, index or public access is needed. Revision checks, command receipts and the grocery offline outbox remain unchanged. Publish the complete updated rules and confirm before the meal-plan client is released; GitHub publication does not deploy Firestore rules. Existing grocery/task clients remain compatible in the meantime.
+
 ## Free Today Ordering
 
 Optional account preference `todayOrder` records a household/environment scope, Pacific date and up to 2,000 unique task IDs. It saves personal free ordering and the daily starting queue without changing task dates/ranks or another user's order. This is the exact permission already published and confirmed by the owner for commit 9de584f on November 26, 2026; it is now reinstated and used by the client. No additional owner step is needed based on that confirmation. This is not independent verification of live rules. Existing clients remain compatible. Preference hydration must finish before the app saves a new-day starting queue, so an old cache cannot overwrite a newer device's arrangement.

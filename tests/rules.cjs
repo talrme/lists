@@ -183,6 +183,16 @@ function fields(data){return Object.fromEntries(Object.entries(data).map(([k,v])
   await write(groceries+'item--other',{...grocery,key:'mismatch'},tal,false,'Document key/type mismatch rejected');
   await write(groceries+'list--staples',{type:'list',key:'staples',value:{name:'Synthetic staples',entries:[groceryValue],archived:false},rev:1},sophie,true,'Household saved list');
   await write(groceries+'store--test-store',{type:'store',key:'test-store',value:{name:'Synthetic store',locations:[{id:'produce',name:'Produce'}],archived:false},rev:1},tal,true,'Household store route');
+  const meal={type:'meal',key:'2026-11-28',value:{text:'Pasta\nSalad'},rev:1};
+  await write(groceries+'meal--2026-11-28',meal,tal,true,'Member saves a dated meal plan');
+  await read(groceries+'meal--2026-11-28',sophie,true,'Meal plan is visible to household members');
+  await read(groceries+'meal--2026-11-28',bob,false,'Outsider cannot read meal plan');
+  await write(groceries+'meal--2026-11-28',{...meal,value:{text:''},rev:2},sophie,true,'Other member may clear a meal without deleting history');
+  await write(groceries+'meal--2026-11-28',{...meal,rev:2},tal,false,'Meal revision checks remain enforced');
+  await write(groceries+'meal--bad',{...meal,key:'bad'},tal,false,'Meal key must be a calendar-date string');
+  await write(groceries+'meal--2026-11-29',{...meal,key:'2026-11-29',value:{text:'x'.repeat(1001)}},tal,false,'Meal text is bounded');
+  await write(groceries+'meal--2026-11-30',{...meal,key:'2026-11-30',value:{text:'Soup',visibility:'private'}},tal,false,'Meal plans do not add private ownership fields');
+  await write('listSpaces/friends/environments/staging/groceries/meal--2026-11-28',meal,tal,false,'Admin cannot write a nonmember household meal');
   await write(groceries+'catalog--c-test',{type:'catalog',key:'c-test',value:{name:'Synthetic catalog item',category:'Produce',quantity:1,unit:'each',notes:'',aliases:[],locations:{},source:'Household',archived:false},rev:1},sophie,true,'Household catalog override');
   const purchaseDoc='listSpaces/home/environments/staging/groceryPurchases/purchase-test',purchase={type:'purchase',key:'purchase-test',value:{...groceryValue,active:true,at:123,day:'2026-11-21',storeId:'test-store',undone:false,itemId:'item--c-apples',itemRev:3},rev:1};
   await write(purchaseDoc,purchase,tal,true,'Purchase snapshot stores full quantity');
