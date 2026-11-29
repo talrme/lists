@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Default Category Aisle Labels
+
+Category view now shows known store aisle labels by default when no choice is saved. Explicit false remains respected; no preference migration or grocery writes. Shared modal/menu/Settings controls and store-picker availability use the same default. Passed View Options (60 layouts, fresh checked state and explicit-off refresh persistence), aisle/table workflow, grocery workflow (80 layouts), offline shell and guarded-update tests. App81/groceries20/worker61. Synthetic browser testing only; no production writes.
+
 ## Remove Category Labels From Aisle View
 
 Removed Show categories when grouped by store aisles from the shared modal/drawer/Settings controls and removed its row subtitle rendering. Legacy local preference values are ignored, not migrated. Category view's optional known-aisle labels remain unchanged. Passed View Options (60 layouts), aisle/table workflow, offline shell and guarded-update suites with synthetic data only. App80/groceries19/guide28/worker60. No backend/schema changes or production writes.

@@ -38,6 +38,7 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
  const patch=(type,key,value,expectedRev)=>({action:'write',rows:[{id:docId(type,key),key,type,kind:'patch',value,...(expectedRev!=null?{expectedRev}:{})}]});
  const unitOptions=current=>options(unitChoices(data.rows,current||'each'),current||'each');
  function failed(error){notify(error.message||'Could not save. Please try again.');}
+ const showAisles=()=>getPrefs().groceryShowAisles!==false;
  function remember(){getPrefs().groceryStore=selectedStore;getPrefs().grocerySort=sort;persist();}
  host.innerHTML=`<form class="grocery-compose" id="grocery-add"><label class="sr-only" for="grocery-name">Add a grocery</label><input id="grocery-name" placeholder="Add a grocery…" maxlength="120" autocomplete="off"><button class="icon-button" aria-label="Add grocery">${icon('plus')}</button><div id="grocery-suggestions" class="grocery-suggestions" hidden></div></form><div class="grocery-quick-actions"><button class="text-button" data-grocery-action="view">${icon('sliders-horizontal')}View Options</button><button class="text-button" data-grocery-action="lists">${icon('list-plus')}Add from Saved Lists</button></div><p id="grocery-status" class="settings-note" role="status"></p><div id="grocery-items"></div><p class="empty-state" id="grocery-empty">Your shopping list is clear.</p>`;
  const shopping=document.createElement('section');shopping.id='grocery-shopping-panel';shopping.className='grocery-shopping-panel';shopping.setAttribute('role','tabpanel');shopping.setAttribute('aria-labelledby','grocery-shopping-tab');shopping.append(...host.childNodes);host.append(shopping);
@@ -67,10 +68,10 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   for(const root of [menu.querySelector('[data-grocery-view-controls]'),...document.querySelectorAll('#dialog [data-grocery-view-controls]')].filter(Boolean)){
    const select=root.querySelector('[data-grocery-store]'),markup='<option value="">Any store</option>'+available.map(store=>`<option value="${esc(store.id)}">${esc(store.name)}</option>`).join('');if(select.innerHTML!==markup)select.innerHTML=markup;select.value=selectedStore;
    root.querySelectorAll('[data-grocery-sort]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.grocerySort===sort));button.disabled=button.dataset.grocerySort==='store'&&!available.length;});
-   root.querySelector('[data-grocery-option=store]').disabled=!available.length||sort!=='store'&&!getPrefs().groceryShowAisles;
+   root.querySelector('[data-grocery-option=store]').disabled=!available.length||sort!=='store'&&!showAisles();
    root.querySelector('[data-grocery-option=category]').disabled=sort!=='category'||!available.length;
 
-   root.querySelectorAll('[data-grocery-display]').forEach(input=>input.checked=!!getPrefs()[input.dataset.groceryDisplay]);
+   root.querySelectorAll('[data-grocery-display]').forEach(input=>input.checked=showAisles());
   }
   $('#grocery-status').textContent=data.error||(data.loading?'Loading groceries…':'');
   const locationList=available.find(store=>store.id===selectedStore)?.locations||[],byLocation=sort==='store'&&!!selectedStore,groups=new Map(),base=catalog();
@@ -85,7 +86,7 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
    const heading=document.createElement('h2');heading.className='grocery-category';heading.textContent=group.name;list.append(heading);
    for(const row of group.rows.sort((a,b)=>a.value.name.localeCompare(b.value.name))){
     let node=before.get(row.id);if(node)before.delete(row.id);else{node=document.createElement('article');node.className='grocery-row';node.dataset.groceryId=row.id;}
-    const item=row.value,controls=quantityControls(row),locationId=base.find(option=>option.id===item.catalogId)?.locations?.[selectedStore],location=locationList.find(location=>location.id===locationId),subtitle=!byLocation&&getPrefs().groceryShowAisles?location?.name:'';
+    const item=row.value,controls=quantityControls(row),locationId=base.find(option=>option.id===item.catalogId)?.locations?.[selectedStore],location=locationList.find(location=>location.id===locationId),subtitle=!byLocation&&showAisles()?location?.name:'';
     const html=`<button class="grocery-item-name" data-grocery-edit="${esc(row.id)}"><span>${esc(item.name)}</span>${subtitle?`<small class="grocery-location-subtitle">${esc(subtitle)}</small>`:''}${item.notes?`<small>${esc(item.notes)}</small>`:''}</button>${controls?`<div class="grocery-quantity"><button type="button" data-grocery-delta="-1" data-id="${esc(row.id)}" aria-label="Decrease ${esc(item.name)} quantity" ${item.quantity<=1||readOnly()?'disabled':''}>${icon('minus')}</button><button type="button" data-grocery-quantity="${esc(row.id)}" aria-label="Quantity for ${esc(item.name)}: ${esc(displayQty(item))}">${esc(displayQty(item))}</button><button type="button" data-grocery-delta="1" data-id="${esc(row.id)}" aria-label="Increase ${esc(item.name)} quantity" ${readOnly()?'disabled':''}>${icon('plus')}</button></div>`:''}<button type="button" class="task-check grocery-check" data-complete="${esc(row.id)}" aria-label="Purchased ${esc(item.name)}" ${readOnly()?'disabled':''}>${icon('check')}<span class="complete-preview" aria-hidden="true">${icon('check')}</span></button>`;
     if(node.dataset.markup!==html){node.innerHTML=html;node.dataset.markup=html;}node.querySelectorAll('button').forEach(button=>button.title=button.getAttribute('aria-label')||'Edit '+item.name);list.append(node);
    }
