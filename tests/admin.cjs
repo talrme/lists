@@ -119,7 +119,7 @@ const BASE=process.env.LISTS_TEST_URL||'http://127.0.0.1:5195/lists/',PROJECT='d
   await tal.locator('#grocery-name').fill('Synthetic grocery apple');await tal.locator('#grocery-name').press('Enter');
   const talGrocery=tal.locator('.grocery-row').filter({hasText:'Synthetic grocery apple'}),sophieGrocery=sophie.locator('.grocery-row').filter({hasText:'Synthetic grocery apple'});
   await sophieGrocery.waitFor();await tal.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
-  await sophieGrocery.locator('[data-grocery-quantity]').click();await sophieGrocery.locator('[data-grocery-delta="1"]').click();
+  await sophieGrocery.locator('[data-grocery-edit]').click();await sophie.locator('[data-quantity-step="1"]').click();await sophie.locator('.grocery-form-top [type=submit]').click();
   await tal.waitForFunction(()=>document.querySelector('#grocery-items [data-grocery-quantity]')?.textContent==='2');
   const sophieContext=sophie.context();await offlineResources(sophie);await sophieContext.setOffline(true);
   await sophieGrocery.locator('[data-grocery-delta="1"]').click();await sophie.waitForFunction(()=>document.querySelector('#grocery-items [data-grocery-quantity]')?.textContent==='3');
@@ -141,7 +141,7 @@ const BASE=process.env.LISTS_TEST_URL||'http://127.0.0.1:5195/lists/',PROJECT='d
   const groceryAgain=page=>page.evaluate(()=>window.__testStore.groceryCommand({action:'write',rows:[{kind:'add',id:'item--c-synthetic-grocery-apple',key:'c-synthetic-grocery-apple',increase:false,value:{name:'Synthetic grocery apple',category:'Other',catalogId:'c-synthetic-grocery-apple',quantity:1,unit:'each',notes:'',locations:{}}}]}));
   await Promise.all([groceryAgain(tal),groceryAgain(sophie)]);
   for(const page of [tal,sophie])await page.waitForFunction(async()=>!(await window.__testStore.pendingChanges()).length);
-  await talGrocery.waitFor();assert.match(await talGrocery.locator('[data-grocery-quantity]').getAttribute('aria-label'),/: 1$/,'Concurrent duplicate adds must not silently increase quantities');
+  await talGrocery.waitFor();await talGrocery.locator('[data-grocery-edit]').click();assert.equal(await tal.locator('[name=quantity]').inputValue(),'1','Concurrent duplicate adds must not silently increase quantities');await tal.locator('.grocery-form-top [data-close]').click();
   // Meals use the same household queue; dates survive partner edits and an offline cold reload.
   await tal.locator('#grocery-meal-tab').click();await sophie.locator('#grocery-meal-tab').click();
   const mealDay=await tal.locator('.meal-plan-row').first().getAttribute('data-meal-day'),mealSelector='#meal-'+mealDay;

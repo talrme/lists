@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Grocery Row Quantities
+
+Removed the singleton package button. Item-name and displayed-quantity taps open the normal item editor; non-one quantities retain inline steppers. Returning to one starts a three-second grace period followed by a motion-policy-aware fade. Re-increase cancels collapse; stale animation callbacks are generation-guarded, and row removal/workspace reset cancel timers. Existing catalog defaults, decimal editors, purchase/Undo and durable deltas are preserved.
+
+Passed synthetic row-quantity tests for popup editing, decimals, delayed collapse, rapid re-increase, phone/desktop overflow and refresh; grocery workflows (80 layouts), compact store UX, remembered defaults, 99 pure tests, offline shell and guarded updates passed. Actual-SDK/local-demo-emulator admin suite passed household quantities, offline cold reload, concurrent adds, purchases/Undo and authorization regressions. Phone screenshot inspected. App78/groceries17/worker58. No schema/rules changes or production data writes; browser/emulator testing only.
+
 ## Clear Grocery Grouping Controls
 
 Modal, drawer and Grocery settings now share Group by Category/Store Aisles, a dependent store picker and native subtitle checkboxes. Inactive options stay visible, disabled and muted without clearing saved values. Store selection activates for aisle grouping or category aisle subtitles. Settings keeps Appearance first and Groceries second/open. No grocery data, schema or rules changes.

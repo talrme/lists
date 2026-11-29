@@ -13,7 +13,24 @@ const icons=()=>window.lucide?.createIcons({attrs:{'stroke-width':1.8}});
 const options=(values,current)=>values.map(value=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(value)}</option>`).join('');
 const displayQty=item=>`${item.quantity}${item.unit==='each'?'':` ${item.unit}`}`;
 export function createGroceries({host,getStore,open,close,confirmAction,notify,motion,readOnly,context,getPrefs,persist,onViewChange=()=>{}}){
- let data={rows:[],hasOlder:false},expanded=new Set(),pending=new Set(),historyCount=3,selectedStore=getPrefs().groceryStore??defaultStore,sort=getPrefs().grocerySort||'category',updatePassive=()=>{},table=null;
+ let data={rows:[],hasOlder:false},pending=new Set(),historyCount=3,selectedStore=getPrefs().groceryStore??defaultStore,sort=getPrefs().grocerySort||'category',updatePassive=()=>{},table=null;
+ const quantities=new Map();
+ function forgetQuantity(id){const state=quantities.get(id);clearTimeout(state?.timer);state?.animation?.cancel();quantities.delete(id);}
+ function quantityControls(row){
+  let state=quantities.get(row.id);const quantity=row.value.quantity;
+  if(!state){state={quantity};quantities.set(row.id,state);}
+  if(state.quantity!==quantity){
+   const generation=state.generation=(state.generation||0)+1;
+   clearTimeout(state.timer);state.animation?.cancel();state.linger=quantity===1;
+   if(state.linger)state.timer=setTimeout(()=>{
+    const node=host.querySelector(`[data-grocery-id="${CSS.escape(row.id)}"] .grocery-quantity`);
+    state.animation=node&&motion.animate('reorder',node,[{opacity:1},{opacity:0}],{duration:180});
+    Promise.resolve(state.animation?.finished).catch(()=>{}).then(()=>{if(quantities.get(row.id)!==state||state.generation!==generation||state.quantity!==1)return;state.linger=false;render();});
+   },3000);
+   state.quantity=quantity;
+  }
+  return quantity!==1||state.linger;
+ }
  const catalog=()=>catalogItems(data.rows),stores=()=>{const map=new Map(initialStores.map(store=>[store.id,store]));for(const row of data.rows.filter(row=>row.type==='store'))map.set(row.key,{id:row.key,...row.value});return [...map.values()].filter(store=>!store.archived);};
  const active=()=>data.rows.filter(row=>row.type==='item'&&row.value.active&&!pending.has(row.id)),purchases=()=>data.rows.filter(row=>row.collection==='groceryPurchases'),saved=()=>data.rows.filter(row=>row.type==='list'&&!row.value.archived);
  const send=command=>getStore().groceryCommand(command.action==='purchase'||command.action==='write'&&command.rows.some(row=>row.id.startsWith('item--')&&row.value?.active!==false)?{...command,rememberDefaults:true}:command);
@@ -67,12 +84,12 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
    const heading=document.createElement('h2');heading.className='grocery-category';heading.textContent=group.name;list.append(heading);
    for(const row of group.rows.sort((a,b)=>a.value.name.localeCompare(b.value.name))){
     let node=before.get(row.id);if(node)before.delete(row.id);else{node=document.createElement('article');node.className='grocery-row';node.dataset.groceryId=row.id;}
-    const item=row.value,controls=expanded.has(row.id)||item.quantity!==1,locationId=base.find(option=>option.id===item.catalogId)?.locations?.[selectedStore],location=locationList.find(location=>location.id===locationId),subtitle=byLocation?(getPrefs().groceryShowCategories?item.category:''):(getPrefs().groceryShowAisles?location?.name:'');
-    const html=`<button class="grocery-item-name" data-grocery-edit="${esc(row.id)}"><span>${esc(item.name)}</span>${subtitle?`<small class="grocery-location-subtitle">${esc(subtitle)}</small>`:''}${item.notes?`<small>${esc(item.notes)}</small>`:''}</button><div class="grocery-quantity">${controls?`<button type="button" data-grocery-delta="-1" data-id="${esc(row.id)}" aria-label="Decrease ${esc(item.name)} quantity" ${item.quantity<=1?'disabled':''}>${icon('minus')}</button>`:''}<button type="button" data-grocery-quantity="${esc(row.id)}" aria-label="Quantity for ${esc(item.name)}: ${esc(displayQty(item))}">${controls?esc(displayQty(item)):icon('package-plus')}</button>${controls?`<button type="button" data-grocery-delta="1" data-id="${esc(row.id)}" aria-label="Increase ${esc(item.name)} quantity">${icon('plus')}</button>`:''}</div><button type="button" class="task-check grocery-check" data-complete="${esc(row.id)}" aria-label="Purchased ${esc(item.name)}" ${readOnly()?'disabled':''}>${icon('check')}<span class="complete-preview" aria-hidden="true">${icon('check')}</span></button>`;
+    const item=row.value,controls=quantityControls(row),locationId=base.find(option=>option.id===item.catalogId)?.locations?.[selectedStore],location=locationList.find(location=>location.id===locationId),subtitle=byLocation?(getPrefs().groceryShowCategories?item.category:''):(getPrefs().groceryShowAisles?location?.name:'');
+    const html=`<button class="grocery-item-name" data-grocery-edit="${esc(row.id)}"><span>${esc(item.name)}</span>${subtitle?`<small class="grocery-location-subtitle">${esc(subtitle)}</small>`:''}${item.notes?`<small>${esc(item.notes)}</small>`:''}</button>${controls?`<div class="grocery-quantity"><button type="button" data-grocery-delta="-1" data-id="${esc(row.id)}" aria-label="Decrease ${esc(item.name)} quantity" ${item.quantity<=1||readOnly()?'disabled':''}>${icon('minus')}</button><button type="button" data-grocery-quantity="${esc(row.id)}" aria-label="Quantity for ${esc(item.name)}: ${esc(displayQty(item))}">${esc(displayQty(item))}</button><button type="button" data-grocery-delta="1" data-id="${esc(row.id)}" aria-label="Increase ${esc(item.name)} quantity" ${readOnly()?'disabled':''}>${icon('plus')}</button></div>`:''}<button type="button" class="task-check grocery-check" data-complete="${esc(row.id)}" aria-label="Purchased ${esc(item.name)}" ${readOnly()?'disabled':''}>${icon('check')}<span class="complete-preview" aria-hidden="true">${icon('check')}</span></button>`;
     if(node.dataset.markup!==html){node.innerHTML=html;node.dataset.markup=html;}node.querySelectorAll('button').forEach(button=>button.title=button.getAttribute('aria-label')||'Edit '+item.name);list.append(node);
    }
   }
-  for(const row of before.values())row.remove();
+  for(const row of before.values()){forgetQuantity(row.dataset.groceryId);row.remove();}
   for(const [node,rect]of positions)if(node.isConnected){const delta=rect.top-node.getBoundingClientRect().top;if(Math.abs(delta)>1)motion.animate('reorder',node,[{transform:`translateY(${delta}px)`},{transform:'none'}],{duration:180});}
   $('#grocery-empty').hidden=active().length>0;
   $('#grocery-add').querySelectorAll('input,button').forEach(node=>node.disabled=readOnly());mealPlan.receive(data.rows);icons();
@@ -98,7 +115,7 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
  document.addEventListener('click',dismissOutside,true);
  async function addItem(source,{increase=false}={}){
   if(readOnly())return;const item=cleanItem({...source,catalogId:source.catalogId||source.id}),id=activeId(item),existing=active().find(row=>row.id===id);
-  if(existing&&!increase){const row=host.querySelector(`[data-grocery-id="${CSS.escape(id)}"]`);row?.scrollIntoView({block:'nearest',behavior:'smooth'});expanded.add(id);render();if(!await confirmAction('Already on your list',item.name+' · '+displayQty(existing.value)+'. Increase by '+displayQty(item)+'?','Increase quantity'))return;increase=true;}
+  if(existing&&!increase){const row=host.querySelector(`[data-grocery-id="${CSS.escape(id)}"]`);row?.scrollIntoView({block:'nearest',behavior:'smooth'});if(!await confirmAction('Already on your list',item.name+' · '+displayQty(existing.value)+'. Increase by '+displayQty(item)+'?','Increase quantity'))return;increase=true;}
   const rows=[{id,key:item.catalogId,kind:'add',value:item,increase}];
   await send({action:'write',rows});
   $('#grocery-name').value='';hideSuggestions();notify('Added '+item.name);render();
@@ -110,8 +127,8 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.groceryAction){action(button.dataset.groceryAction);return;}
   if(button.dataset.groceryEdit){editItem(data.rows.find(row=>row.id===button.dataset.groceryEdit));return;}
-  if(button.dataset.groceryQuantity){expanded.has(button.dataset.groceryQuantity)?expanded.delete(button.dataset.groceryQuantity):expanded.add(button.dataset.groceryQuantity);render();return;}
-  if(button.dataset.groceryDelta){try{await send({action:'write',rows:[{id:button.dataset.id,kind:'delta',delta:Number(button.dataset.groceryDelta)}]});}catch(error){failed(error);}return;}
+  if(button.dataset.groceryQuantity){editItem(data.rows.find(row=>row.id===button.dataset.groceryQuantity));return;}
+  if(button.dataset.groceryDelta){if(readOnly())return;try{await send({action:'write',rows:[{id:button.dataset.id,kind:'delta',delta:Number(button.dataset.groceryDelta)}]});}catch(error){failed(error);}return;}
   if(button.dataset.complete){event.stopPropagation();const row=data.rows.find(row=>row.id===button.dataset.complete);if(!row?.value.active||pending.has(row.id)||readOnly())return;const epoch=context(),rect=button.getBoundingClientRect();pending.add(row.id);render();motion.burst(rect);
    const purchaseStore=selectedStore||defaultStore;
    try{const command=await send({action:'purchase',itemId:row.id,purchaseId:crypto.randomUUID(),storeId:selectedStore});if(epoch!==context())return;notify('Purchased '+row.value.name,{id:row.id,label:displayQty(row.value),run:()=>send({action:'undo',itemId:row.id,purchaseId:command.purchaseId}),action:{label:'Set aisle',run:()=>quickAisle(row.value.catalogId,purchaseStore)}});}
@@ -205,5 +222,5 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   document.querySelector('#frequent-groceries').onclick=()=>{const entries=frequentItems(purchases());if(entries.length)chooseItems('Bought on at least 3 of the last 10 shopping days',entries);else notify('No items bought on three shopping days yet.');};icons();
  }
  function action(name){if(name==='meals'){close();selectView('meals');return;}({view:viewOptions,catalog:catalogManager,lists,stores:storesManager,history})[name]?.();}
- return {menu,action,render,currentView:()=>mealHost.hidden?'shopping':'meals',restoreView:view=>selectView(view,false),receive(value){data=value;render();updatePassive();},discardDraft(){mealPlan.discard();$('#grocery-name').value='';hideSuggestions();},show(value){host.hidden=!value;menu.hidden=!value;if(value){getStore()?.activateGroceries?.();render();}},reset(){table?.dispose();table=null;mealPlan.reset();selectView('shopping',false);press.cancel();data={rows:[],hasOlder:false};expanded.clear();pending.clear();updatePassive=()=>{};$('#grocery-name').value='';hideSuggestions();render();},hasDraft:()=>table?.isBusy()||mealPlan.hasDraft()||!!$('#grocery-name').value.trim()||press.isActive()||pending.size>0,bindSettings,settings:()=>`${viewMarkup()}<div class="grocery-setting-actions">${[['meals','Meal plan'],['catalog','Item catalog'],['lists','Saved lists'],['stores','Stores & aisles'],['history','Purchase history']].map(([id,name])=>`<button class="secondary" data-grocery-action="${id}">${name}</button>`).join('')}</div><p class="settings-note">Groceries belong to the whole household. Checking an item purchases its full quantity. Saved lists keep their own quantities and notes.</p>`};
+ return {menu,action,render,currentView:()=>mealHost.hidden?'shopping':'meals',restoreView:view=>selectView(view,false),receive(value){data=value;render();updatePassive();},discardDraft(){mealPlan.discard();$('#grocery-name').value='';hideSuggestions();},show(value){host.hidden=!value;menu.hidden=!value;if(value){getStore()?.activateGroceries?.();render();}},reset(){table?.dispose();table=null;mealPlan.reset();selectView('shopping',false);press.cancel();data={rows:[],hasOlder:false};for(const id of quantities.keys())forgetQuantity(id);pending.clear();updatePassive=()=>{};$('#grocery-name').value='';hideSuggestions();render();},hasDraft:()=>table?.isBusy()||mealPlan.hasDraft()||!!$('#grocery-name').value.trim()||press.isActive()||pending.size>0,bindSettings,settings:()=>`${viewMarkup()}<div class="grocery-setting-actions">${[['meals','Meal plan'],['catalog','Item catalog'],['lists','Saved lists'],['stores','Stores & aisles'],['history','Purchase history']].map(([id,name])=>`<button class="secondary" data-grocery-action="${id}">${name}</button>`).join('')}</div><p class="settings-note">Groceries belong to the whole household. Checking an item purchases its full quantity. Saved lists keep their own quantities and notes.</p>`};
 }
