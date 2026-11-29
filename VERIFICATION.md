@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Compact Grocery Item Editor
+
+Shopping/catalog forms now show Item, Quantity/Unit, compact Store aisle/store-name control, Category, then Notes. The repeated heading and extra shared X are visually suppressed only for item forms, with a generic accessible heading/form label retained. Save and Close appear at the top right and bottom. The store pencil reveals its picker; selecting a store collapses it and focuses the aisle without opening a typing keyboard. Close never saves. Other grocery forms keep their existing presentation.
+
+Passed dedicated phone/desktop editor tests for field order, compact initial store, switching/canceling stores without writes, top/bottom actions, no name autofocus, quantity normalization and mapping persistence. Existing grocery regressions passed 80 width/style/palette combinations; remembered-default tests, offline shell and draft-safe update tests passed. Phone screenshot visually inspected. App72/groceries11/location-field2/grocery-CSS8/worker52. No backend, rules, schema or production-data changes; browser emulation, not physical-device testing.
+
 ## Grocery Store Locations and Simpler Controls
 
 Shopping/catalog editors now share native Store and Location selectors, initially Trader Joe's Emeryville. Its baseline offers generic department sections with category-match suggestions, not claimed physical aisle numbers or a verified route. Existing customized stores remain authoritative. Save confirms a suggestion; Cancel does not write; explicit Unmapped remains blank; unavailable IDs remain visible. Shopping commands merge only edited/visited store mappings into the catalog atomically, retaining other stores and metadata through quantity changes/purchases. Blank/zero editor quantities normalize to one; persisted commands/rules stay positive-only. Shopping footer controls are removed. Two quiet shortcuts below the add field open View Options and saved lists. The drawer's first visible grocery block offers grouping/store controls. Native titles identify row buttons on desktop.
