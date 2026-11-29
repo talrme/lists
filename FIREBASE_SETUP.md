@@ -1,5 +1,11 @@
 # Lists: Firebase Setup
 
+## Recent Shop Deletion Preparation
+
+Prepared a rules-only expansion for household grocery `shop--YYYY-MM-DD` records with `type:'shop'` and `value:{deletedThrough:number}`. It removes a day's purchases through a cutoff from app history/recommendations without changing purchase snapshots, Undo state, shopping items or catalog defaults. Later purchases on that same day remain visible. Cutoffs only advance, ordinary revisions apply, and outsiders/anonymous/nonmember administrators cannot write them. Saved-list deletion uses the already-supported archive flag. No new collection or index is needed.
+
+**Publication pending:** replace the Firebase Rules editor with this repository's complete `firestore.rules`, then Publish and confirm. The shop-deletion client must remain local until the owner confirms this step. The expanded rules passed all 179 checks against a local demo-only emulator. Git push does not publish Firestore rules and tests do not verify production publication.
+
 ## Meal Plan Update
 
 Groceries meal plans add a household-only `meal` record to the existing groceries collection, keyed by calendar date (`meal--YYYY-MM-DD`) with `{text}` up to 1,000 characters. Blank text clears that day. No task schema, new collection, index or public access is needed. Revision checks, command receipts and the grocery offline outbox remain unchanged. The owner confirmed publication of the rules-only commit f595723 on November 28, 2026, clearing the meal-plan client release gate. No further owner step is needed based on that confirmation; this is not independent verification of production rules. All 166 local demo-emulator rule checks passed. GitHub publication does not deploy Firestore rules, and existing grocery/task clients remain compatible.

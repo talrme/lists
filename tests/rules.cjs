@@ -184,6 +184,17 @@ function fields(data){return Object.fromEntries(Object.entries(data).map(([k,v])
   await write(groceries+'list--staples',{type:'list',key:'staples',value:{name:'Synthetic staples',entries:[groceryValue],archived:false},rev:1},sophie,true,'Household saved list');
   await write(groceries+'store--test-store',{type:'store',key:'test-store',value:{name:'Synthetic store',locations:[{id:'produce',name:'Produce'}],archived:false},rev:1},tal,true,'Household store route');
   const meal={type:'meal',key:'2026-11-28',value:{text:'Pasta\nSalad'},rev:1};
+  const shop={type:'shop',key:'2026-11-21',value:{deletedThrough:123},rev:1};
+  await write(groceries+'shop--2026-11-21',shop,tal,true,'Member removes a shop through a timestamp without rewriting purchases');
+  await read(groceries+'shop--2026-11-21',sophie,true,'Shop removal syncs to household');
+  await read(groceries+'shop--2026-11-21',bob,false,'Outsider cannot read shop metadata');
+  await write(groceries+'shop--2026-11-21',{...shop,value:{deletedThrough:456},rev:2},sophie,true,'Other member may remove newer purchases from the same day');
+  await write(groceries+'shop--2026-11-21',{...shop,value:{deletedThrough:100},rev:3},tal,false,'Old deletion cannot roll back the cutoff');
+  await write(groceries+'shop--2026-11-21',{...shop,value:{deletedThrough:789},rev:2},tal,false,'Stale shop revision rejected');
+  for(const [key,value]of [['bad',{deletedThrough:1}],['2026-11-22',{deletedThrough:-1}],['2026-11-23',{deletedThrough:'123'}],['2026-11-24',{deletedThrough:1,visibility:'private'}]])await write(groceries+'shop--'+key,{...shop,key,value},tal,false,'Shop metadata validates key and cutoff: '+key);
+  await write(groceries+'shop--2026-11-25',{...shop,key:'2026-11-25'},bob,false,'Outsider cannot remove shops');
+  await write(groceries+'shop--2026-11-26',{...shop,key:'2026-11-26'},null,false,'Anonymous cannot remove shops');
+  await write('listSpaces/friends/environments/staging/groceries/shop--2026-11-21',shop,tal,false,'Admin cannot remove a nonmember shop');
   await write(groceries+'meal--2026-11-28',meal,tal,true,'Member saves a dated meal plan');
   await read(groceries+'meal--2026-11-28',sophie,true,'Meal plan is visible to household members');
   await read(groceries+'meal--2026-11-28',bob,false,'Outsider cannot read meal plan');

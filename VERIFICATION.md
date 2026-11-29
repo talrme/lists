@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Recent Shop Deletion Rules Preparation
+
+Prepared household-only revisioned shop cutoff records with strictly bounded numeric cutoff and monotonic updates. Purchase snapshots and their existing Undo-only update rules remain unchanged; hard deletes remain denied. Passed all 179 local demo-emulator rule checks, including invalid shape/day/cutoff, stale revision, backwards cutoff, outsider/anonymous and nonmember-admin denial. Rules-only publication is prepared; the writing client is not released until owner confirmation. No production writes or independent production-rules verification.
+
 ## New Aisles and Categories From Item Editors
 
 Shopping/catalog editors now offer Add new… in both Store aisle and Category, with inline name/check/cancel and direct Save support. Other remains. New store aisles are staged locally and save atomically with item/catalog location mapping using the captured store revision. New categories live in ordinary item/catalog values and are reusable throughout loaded household choices, including the table; preserve unknown/current categories. Close discards drafts; normalized duplicate names reuse choices. Global Save errors stay separate from inline-name errors.
