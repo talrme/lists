@@ -1,5 +1,5 @@
 import {categories,normalize} from './grocery-catalog.js?v=2';
-import {catalogItems} from './grocery-catalog-edit.js?v=2';
+import {catalogItems} from './grocery-catalog-edit.js?v=3';
 import {newChoice,newChoiceValue} from './grocery-new-choice.js?v=1';
 
 export function categoryNames(rows,current){

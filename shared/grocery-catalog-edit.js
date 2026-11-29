@@ -4,6 +4,7 @@ import {cleanItem,docId} from './grocery-core.js?v=4';
 export function catalogItems(rows){
  const items=new Map(catalogView(rows).map(item=>[item.id,item]));
  for(const row of rows)if(row.type==='item'&&!items.has(row.value.catalogId)){const item=cleanItem(row.value);items.set(item.catalogId,{...item,id:item.catalogId,aliases:[],source:'Household',archived:false});}
+ for(const row of rows)if(row.type==='list')for(const value of row.value.entries||[])if(value?.catalogId&&!items.has(value.catalogId)){try{const item=cleanItem(value);items.set(item.catalogId,{...item,id:item.catalogId,aliases:[],source:'Household',archived:false});}catch{/* Malformed legacy snapshots never become catalog defaults. */}}
  return [...items.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 export function catalogEdit(rows,id,{category,locations}={}){

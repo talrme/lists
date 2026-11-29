@@ -1,13 +1,13 @@
 import {catalogId,categories,initialStores,defaultStore,normalize,suggestions} from './grocery-catalog.js?v=2';
 import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=4';
 import {locationField} from './grocery-location-field.js?v=3';
-import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=2';
-import {catalogTable} from './grocery-catalog-table.js?v=3';
+import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=3';
+import {catalogTable} from './grocery-catalog-table.js?v=4';
 import {bindQuantityStepper} from './grocery-quantity.js?v=1';
 import {unitChoices} from './grocery-units.js?v=2';
-import {aisleImport} from './grocery-aisle-import.js?v=2';
+import {aisleImport} from './grocery-aisle-import.js?v=3';
 import {aisleDrag} from './grocery-aisle-drag.js?v=1';
-import {categoryNames,categoryField} from './grocery-category-field.js?v=2';
+import {categoryNames,categoryField} from './grocery-category-field.js?v=3';
 import {esc} from './task-fields.js?v=organizer1';
 import {completionPress} from './completion-press.js?v=1';
 import {createMealPlan} from './meal-plan.js?v=5';
@@ -157,9 +157,10 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
    const command=patch('catalog',item.id,{...value,aliases:node.elements.aliases.value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,30),locations:{...item.locations,...locations.read()},archived:node.elements.archived.checked,source:item.source||'Household'},override?.rev||0);command.rows.push(...locations.storeChanges());await send(command);notify('Catalog saved');
   },{itemEditor:true});locations=locationField(node,item,{stores,readOnly,getRows:()=>data.rows,context});icons();
  }
- function catalogManager(){table?.dispose();table=null;updatePassive=()=>{};
+ function catalogManager(){table?.dispose();table=catalogTable({getRows:()=>data.rows,stores,send,readOnly,context,close,onList:catalogList,initialStore:selectedStore,confirmAction});open('Item catalog',table.node,{focusTitle:false});updatePassive=()=>table?.receive();icons();}
+ function catalogList(){table?.dispose();table=null;updatePassive=()=>{};
   open('Item catalog',`<div class="grocery-manager-tools"><input id="catalog-search" type="search" placeholder="Find an item" aria-label="Find catalog item"><button type="button" class="icon-button" id="catalog-table-open" aria-label="Edit as table" title="Edit as table">${icon('table-2')}</button><button class="icon-button" id="catalog-new" aria-label="New catalog item">${icon('plus')}</button></div><label class="toggle-row">Include archived<input id="catalog-archived" type="checkbox"></label><div id="catalog-rows" class="grocery-manager-list"></div>`);
-  document.querySelector('#catalog-table-open').onclick=()=>{table?.dispose();table=catalogTable({getRows:()=>data.rows,stores,send,readOnly,context,close,onList:catalogManager,initialStore:selectedStore});open('Item catalog',table.node,{focusTitle:false});updatePassive=()=>table?.receive();icons();};
+  document.querySelector('#catalog-table-open').onclick=catalogManager;
   const draw=()=>{const query=document.querySelector('#catalog-search').value;document.querySelector('#catalog-rows').innerHTML=catalog().filter(item=>(!item.archived||document.querySelector('#catalog-archived').checked)&&normalize(item.name).includes(normalize(query))).map(item=>`<button class="grocery-manager-row" data-catalog-edit="${esc(item.id)}"><span>${esc(item.name)}<small>${esc(item.category)} · ${esc(displayQty(item))}${item.archived?' · Archived':''}</small></span>${icon('pencil')}</button>`).join('');icons();};
   document.querySelector('#catalog-search').oninput=draw;document.querySelector('#catalog-archived').onchange=draw;document.querySelector('#catalog-new').onclick=()=>catalogEditor();document.querySelector('#catalog-rows').onclick=event=>{const button=event.target.closest('[data-catalog-edit]');if(button)catalogEditor(catalog().find(item=>item.id===button.dataset.catalogEdit));};draw();
  }

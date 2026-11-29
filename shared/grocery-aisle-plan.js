@@ -1,5 +1,5 @@
 import {normalize} from './grocery-catalog.js?v=2';
-import {catalogItems,catalogEdit} from './grocery-catalog-edit.js?v=2';
+import {catalogItems,catalogEdit} from './grocery-catalog-edit.js?v=3';
 import {docId} from './grocery-core.js?v=4';
 
 const format='lists-store-layout';

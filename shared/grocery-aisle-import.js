@@ -1,5 +1,5 @@
 import {defaultStore} from './grocery-catalog.js?v=2';
-import {prepareAislePlan,exportAisleSetup} from './grocery-aisle-plan.js?v=2';
+import {prepareAislePlan,exportAisleSetup} from './grocery-aisle-plan.js?v=3';
 import {esc} from './task-fields.js?v=organizer1';
 
 export function aisleImport({getRows,stores,send,readOnly,context,close,confirmAction,ready}){
