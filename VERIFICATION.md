@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Recipe Default Selections
+
+Added per-entry Default to add to the saved-list editor and saved-list table (editable/sortable column, hidden in catalog/shopping scopes). Optional metadata defaults on when absent, with no migration; new entries start on. Quantity/unit edits preserve false. Add previews honor those defaults, keep already-shopping items unchecked, and offer Select all/Deselect all plus individual overrides. One-off selections never rewrite the recipe, and cleanItem strips list-only metadata before grocery writes. Draft Cancel, expected revisions, read-only and offline behavior remain.
+
+Passed all 117 pure tests (three new saved-list cases) and dedicated synthetic browser tests for pantry defaults, one-off overrides/all/none, no metadata leakage, duplicate prevention, table edit/sort/new-item behavior, independent recipes, Cancel, responsive editor and refresh. Existing table workflow (60 layouts), groceries (80 layouts), store UX, remembered defaults, offline-shell and guarded-update suites passed. Actual SDK/demo-emulator suite verified false survives offline table quantity edits/new additions, cold reload and cross-device server synchronization with unchanged rules. Phone screenshot inspected. App87/groceries26/catalog-table5/table-core2/saved-list1/grocery-CSS17/guide34/worker67. No production writes, new permission rules or physical-device verification.
+
 ## Default Sortable Catalog and List Table
 
 Catalog now defaults to the table, with all/shopping/saved-list scopes, destination-aware add field/plus, bidirectional natural column sorting, and scoped quantity/unit/remove controls. Aisle/catalog-category edits retain catalog-only semantics. Saved-list edits/adds remain template-local; shopping uses the existing rememberDefaults queue. New catalog-only adds never become shopping items. Duplicate additions do not increase quantities, legacy saved-only items remain available as projections, and list/item revision checks reject stale edits. Quantity Enter/blur/close handling, retry/discard, pending/draft/scope/read-only guards and original catalog-list view remain. New rows scroll into view; phone controls are compact and keyboard-height-aware.
