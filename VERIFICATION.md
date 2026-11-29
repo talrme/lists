@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Clear Grocery Grouping Controls
+
+Modal, drawer and Grocery settings now share Group by Category/Store Aisles, a dependent store picker and native subtitle checkboxes. Inactive options stay visible, disabled and muted without clearing saved values. Store selection activates for aisle grouping or category aisle subtitles. Settings keeps Appearance first and Groceries second/open. No grocery data, schema or rules changes.
+
+Verified synthetic grouping transitions, three-surface synchronization, Any-store fallback, refresh persistence, no grocery writes and responsive settings across 60 style/palette/viewport combinations. Grocery workflow (80 layouts), aisle/table workflow, compact store UX, pure tests, offline shell and guarded updates passed. App77/groceries16/grocery-CSS11/worker57. Phone modal/settings screenshots inspected; browser emulation, not physical-device testing.
+
 ## Aisle Rename and Removal Safety
 
 Verified existing stable-ID renames update aisle names in shopping groups and catalog-table dropdowns without rewriting assigned item/catalog records. Removing an assigned aisle now warns with affected names, including archived catalog entries. Removal stays local until store Save. Save checks again for new loaded assignments and restores the aisle/draft name if that warning is canceled. Unused aisles do not prompt. Grocery items/history are never deleted or rewritten; removed-location items remain Unmapped and can be reassigned. Epoch/read-only and store revision guards remain intact. Quantity-row behavior is unchanged pending the user's earlier clarification.

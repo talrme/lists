@@ -34,14 +34,13 @@
 .grocery-view-controls .grocery-grouping>button{display:block;flex:1;min-width:0;width:auto;min-height:40px;padding:6px;font-size:12px;text-align:center;border-radius:3px;color:var(--muted)}
 .grocery-view-controls .grocery-grouping>button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .grocery-view-controls select{width:100%;min-width:0;min-height:44px;padding:8px 28px 8px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
-.grocery-view-mode{border-left:2px solid var(--accent);padding:0 8px;min-width:0}
-.grocery-view-mode.inactive{border-left-color:var(--line)}
-.grocery-view-mode>button{display:block;text-align:left;min-height:44px;width:100%;font-size:14px;color:var(--accent);font-weight:650;padding:4px}
-.grocery-view-mode.inactive>button{color:var(--muted);font-weight:500}
-.grocery-view-mode fieldset{border:0;min-width:0;margin:0;padding:0 4px}
-.grocery-view-mode fieldset:disabled{opacity:.45}
-.grocery-view-mode .toggle-row{font-size:12px;gap:10px;min-height:40px}
-.grocery-view-mode input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.grocery-view-controls>.grocery-group-by,.grocery-view-controls>.grocery-view-option{border:0;min-width:0;margin:0;padding:0}
+.grocery-group-by>legend{font-size:13px;font-weight:600;padding:0;margin:0 0 7px}
+.grocery-view-option>label:not(.toggle-row){display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.grocery-view-option:disabled{opacity:.4}
+.grocery-view-controls .toggle-row{font-size:13px;gap:12px;min-height:44px;line-height:1.45}
+.grocery-view-controls input[type=checkbox]{appearance:auto;width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);background:revert;border-radius:0}
+.grocery-view-controls input[type=checkbox]:before{display:none}
 #dialog[open]:has(.grocery-catalog-table){width:calc(100% - 24px);max-width:1400px;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:0}
 #dialog:has(.grocery-catalog-table)>.modal-header{padding:8px 16px;margin:0;flex-shrink:0}
 #dialog:has(.grocery-catalog-table)>#dialog-body{flex:1;min-height:0;padding:0;overflow:hidden}
