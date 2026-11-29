@@ -77,7 +77,26 @@
 .catalog-table-add{display:flex;gap:6px;padding:0 16px 8px;flex-shrink:0;min-width:0}
 .catalog-table-add>input{flex:1;min-width:0;min-height:44px;padding:8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
 .catalog-table-add>button{color:var(--accent)}
-.saved-default-choice{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:36px;font-size:12px;color:var(--muted)}
+.grocery-saved-form>.grocery-form-top{display:none}
+.grocery-saved-form>.field:first-of-type{margin-top:0}
+.saved-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--muted)}
+.saved-edit-heading>span:last-child{padding-right:34px;font-size:11px}
+.saved-edit-row{grid-template-columns:minmax(0,1fr) 104px 66px 32px 32px;gap:6px;min-height:62px;margin:0;border-bottom:1px solid var(--line)}
+.saved-entry-name{font-size:14px;line-height:1.4;padding:10px 0;min-width:0;overflow-wrap:anywhere}
+.saved-quantity-stepper{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;background:var(--bg);border-radius:5px;min-width:0}
+.saved-quantity-stepper>button{display:grid;place-items:center;min-height:44px;padding:0;color:var(--accent)}
+.saved-quantity-stepper>button:hover{background:var(--soft);border-radius:5px}
+.saved-quantity-stepper svg{width:15px;height:15px}
+.saved-edit-row .saved-quantity-stepper>input{padding:8px 0;text-align:center;appearance:textfield;border-radius:0;font-size:16px}
+.saved-quantity-stepper input::-webkit-inner-spin-button,.saved-quantity-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.saved-edit-row>select{font-size:13px;padding:8px 2px;background:transparent}
+.saved-default-choice{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;cursor:pointer}
+.saved-entry-remove{color:var(--muted);opacity:.65}
+.saved-entry-remove:hover{color:var(--danger);opacity:1}
+.saved-entry-remove svg{width:16px;height:16px}
+.saved-add-tools{background:var(--bg);border-radius:5px;padding-right:3px}
+.saved-add-tools>.icon-button{color:var(--accent);flex-shrink:0}
+@media(max-width:480px){.saved-edit-row{grid-template-columns:minmax(0,1fr) 88px 59px 26px 26px;gap:3px}.saved-quantity-stepper{grid-template-columns:26px minmax(0,1fr) 26px}.saved-edit-row .icon-button{width:26px;min-width:26px}.saved-entry-name{font-size:13px}.saved-edit-row>select{font-size:12px}.saved-edit-heading>span:last-child{padding-right:29px}}
 .grocery-pick-list>label>span{min-width:0;flex:1;overflow-wrap:anywhere}
 .grocery-pick-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;line-height:1.45}
 .grocery-pick-title>.grocery-pick-existing{display:inline;margin:0;font-size:11px;color:var(--muted)}

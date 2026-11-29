@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Compact Saved-List Editor
+
+Replaced two-line ingredient forms with aligned single-row names, minus/plus quantity controls, units, default checkboxes and muted remove icons. Shared wholeQuantityStep keeps whole-step rounding and bounds; decimal typing remains supported. Removed the redundant top Save row only in saved-list editors, retaining footer Save/Cancel and existing draft/revision handling. Responsive checks cover 320/390/1280px control alignment and overflow; browser regression covers decimal stepping, the one-item lower bound, saving quantities, default preservation and Cancel. App90/groceries29/CSS19/worker70. No schema/rules changes or production writes.
+
 ## Existing Items Follow Recipe Defaults
 
 Existing shopping items now follow the saved-list Default to add choice, just like new items. The Already in shopping list note remains informational. Submission still leaves existing quantities unchanged unless Increase quantities already on list is enabled. Regression coverage checks selected existing/default-off ingredients and explicit quantity increases. App89/groceries28/worker69; no schema or rules changes.
