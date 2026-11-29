@@ -56,16 +56,31 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   $('#grocery-empty').hidden=active().length>0;
   $('#grocery-add').querySelectorAll('input,button').forEach(node=>node.disabled=readOnly());mealPlan.receive(data.rows);icons();
  }
- function showSuggestions(){const input=$('#grocery-name'),list=$('#grocery-suggestions'),matches=suggestions(catalog(),input.value);list.hidden=!input.value.trim();list.innerHTML=matches.map(item=>`<button type="button" data-grocery-suggestion="${esc(item.id)}"><span>${esc(item.name)}</span><small>${esc(item.category)}</small></button>`).join('');}
+ const groceryInput=$('#grocery-name'),suggestionList=$('#grocery-suggestions');
+ groceryInput.setAttribute('role','combobox');groceryInput.setAttribute('aria-autocomplete','list');groceryInput.setAttribute('aria-controls',suggestionList.id);groceryInput.setAttribute('aria-expanded','false');
+ suggestionList.setAttribute('role','listbox');suggestionList.setAttribute('aria-label','Grocery suggestions');
+ function hideSuggestions(){suggestionList.hidden=true;groceryInput.setAttribute('aria-expanded','false');groceryInput.removeAttribute('aria-activedescendant');suggestionList.querySelectorAll('[aria-selected]').forEach(node=>node.setAttribute('aria-selected','false'));}
+ function showSuggestions(){const matches=suggestions(catalog(),groceryInput.value);hideSuggestions();suggestionList.innerHTML=matches.map((item,index)=>`<button type="button" role="option" aria-selected="false" tabindex="-1" id="grocery-suggestion-${index}" data-grocery-suggestion="${esc(item.id)}"><span>${esc(item.name)}</span><small>${esc(item.category)}</small></button>`).join('');suggestionList.hidden=!groceryInput.value.trim()||!matches.length;groceryInput.setAttribute('aria-expanded',String(!suggestionList.hidden));}
+ groceryInput.addEventListener('keydown',event=>{
+  if(event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==='Escape'){if(!suggestionList.hidden){event.preventDefault();event.stopPropagation();hideSuggestions();}return;}
+  if(event.key==='Tab'){hideSuggestions();return;}
+  if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+  if(suggestionList.hidden)showSuggestions();
+  const buttons=[...suggestionList.querySelectorAll('[data-grocery-suggestion]')];if(suggestionList.hidden||!buttons.length)return;
+  event.preventDefault();const current=buttons.findIndex(button=>button.id===groceryInput.getAttribute('aria-activedescendant')),next=event.key==='ArrowDown'?Math.min(current+1,buttons.length-1):current<0?buttons.length-1:Math.max(current-1,0);
+  buttons.forEach((button,index)=>button.setAttribute('aria-selected',String(index===next)));groceryInput.setAttribute('aria-activedescendant',buttons[next].id);buttons[next].scrollIntoView({block:'nearest'});
+ });
+ $('#grocery-add').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))hideSuggestions();});
  async function addItem(source,{increase=false}={}){
   if(readOnly())return;const item=cleanItem({...source,catalogId:source.catalogId||source.id}),id=activeId(item),existing=active().find(row=>row.id===id);
   if(existing&&!increase){const row=host.querySelector(`[data-grocery-id="${CSS.escape(id)}"]`);row?.scrollIntoView({block:'nearest',behavior:'smooth'});expanded.add(id);render();if(!await confirmAction('Already on your list',item.name+' · '+displayQty(existing.value)+'. Increase by '+displayQty(item)+'?','Increase quantity'))return;increase=true;}
   const rows=[{id,key:item.catalogId,kind:'add',value:item,increase}];
   if(!catalog().some(entry=>entry.id===item.catalogId)){const {catalogId:unused,...entry}=item;rows.unshift({id:docId('catalog',item.catalogId),key:item.catalogId,type:'catalog',kind:'patch',value:{...entry,aliases:[],archived:false,source:'Household'}});}
   await send({action:'write',rows});
-  $('#grocery-name').value='';$('#grocery-suggestions').hidden=true;notify('Added '+item.name);render();
+  $('#grocery-name').value='';hideSuggestions();notify('Added '+item.name);render();
  }
- $('#grocery-add').onsubmit=async event=>{event.preventDefault();const value=$('#grocery-name').value.trim();if(!value)return;const item=catalog().find(item=>normalize(item.name)===normalize(value)||item.aliases?.some(alias=>normalize(alias)===normalize(value)))||{id:catalogId(value),name:value,category:'Other',quantity:1,unit:'each'};try{await addItem(item);}catch(error){failed(error);}};
+ $('#grocery-add').onsubmit=async event=>{event.preventDefault();const value=$('#grocery-name').value.trim();if(!value)return;const selected=!suggestionList.hidden?suggestionList.querySelector('[aria-selected="true"]')?.dataset.grocerySuggestion:null,item=catalog().find(item=>item.id===selected)||catalog().find(item=>normalize(item.name)===normalize(value)||item.aliases?.some(alias=>normalize(alias)===normalize(value)))||{id:catalogId(value),name:value,category:'Other',quantity:1,unit:'each'};try{await addItem(item);}catch(error){failed(error);}};
  $('#grocery-name').oninput=showSuggestions;
  $('#grocery-add').addEventListener('click',async event=>{const button=event.target.closest('[data-grocery-suggestion]');if(button){try{await addItem(catalog().find(item=>item.id===button.dataset.grocerySuggestion));}catch(error){failed(error);}}});
  $('#grocery-store').onchange=event=>{selectedStore=event.target.value;remember();render();};
@@ -146,5 +161,5 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   document.querySelector('#frequent-groceries').onclick=()=>{const entries=frequentItems(purchases());if(entries.length)chooseItems('Bought on at least 3 of the last 10 shopping days',entries);else notify('No items bought on three shopping days yet.');};icons();
  }
  function action(name){if(name==='meals'){close();selectView('meals');return;}({catalog:catalogManager,lists,stores:storesManager,history})[name]?.();}
- return {menu,action,render,currentView:()=>mealHost.hidden?'shopping':'meals',restoreView:view=>selectView(view,false),receive(value){data=value;render();updatePassive();},discardDraft(){mealPlan.discard();$('#grocery-name').value='';$('#grocery-suggestions').hidden=true;},show(value){host.hidden=!value;menu.hidden=!value;if(value){getStore()?.activateGroceries?.();render();}},reset(){mealPlan.reset();selectView('shopping',false);press.cancel();data={rows:[],hasOlder:false};expanded.clear();pending.clear();updatePassive=()=>{};$('#grocery-name').value='';$('#grocery-suggestions').hidden=true;render();},hasDraft:()=>mealPlan.hasDraft()||!!$('#grocery-name').value.trim()||press.isActive()||pending.size>0,settings:()=>`<div class="grocery-setting-actions">${[['meals','Meal plan'],['catalog','Item catalog'],['lists','Saved lists'],['stores','Stores & aisles'],['history','Purchase history']].map(([id,name])=>`<button class="secondary" data-grocery-action="${id}">${name}</button>`).join('')}</div><p class="settings-note">Groceries belong to the whole household. Checking an item purchases its full quantity. Saved lists and catalog defaults are separate from your current list.</p>`};
+ return {menu,action,render,currentView:()=>mealHost.hidden?'shopping':'meals',restoreView:view=>selectView(view,false),receive(value){data=value;render();updatePassive();},discardDraft(){mealPlan.discard();$('#grocery-name').value='';hideSuggestions();},show(value){host.hidden=!value;menu.hidden=!value;if(value){getStore()?.activateGroceries?.();render();}},reset(){mealPlan.reset();selectView('shopping',false);press.cancel();data={rows:[],hasOlder:false};expanded.clear();pending.clear();updatePassive=()=>{};$('#grocery-name').value='';hideSuggestions();render();},hasDraft:()=>mealPlan.hasDraft()||!!$('#grocery-name').value.trim()||press.isActive()||pending.size>0,settings:()=>`<div class="grocery-setting-actions">${[['meals','Meal plan'],['catalog','Item catalog'],['lists','Saved lists'],['stores','Stores & aisles'],['history','Purchase history']].map(([id,name])=>`<button class="secondary" data-grocery-action="${id}">${name}</button>`).join('')}</div><p class="settings-note">Groceries belong to the whole household. Checking an item purchases its full quantity. Saved lists and catalog defaults are separate from your current list.</p>`};
 }

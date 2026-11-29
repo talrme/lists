@@ -1,4 +1,10 @@
-# Verification — November 28, 2026
+# Verification — November 29, 2026
+
+## Grocery Suggestion Keyboard
+
+Added Up/Down suggestion highlighting with input-retained focus and accessible combobox/listbox state. Enter adds the highlighted catalog item through the existing grocery command. Query changes clear selection; Escape/Tab/outside focus dismiss it. Click/touch selection and unselected exact-name/alias/new-item submission remain intact. No backend/rules/data changes.
+
+Passed desktop/phone synthetic keyboard tests for both directions, boundaries, selection/reset, aliases, focus/ARIA, Escape/Tab/blur, empty results and IME arrow safety. Existing grocery workflow tests passed 80 width/style/palette combinations; all ten grocery/meal logic tests passed. Automatic-update and offline-shell tests passed. The initial offline-shell check still referenced worker46; its expected cache name was updated to worker47 for this release before the passing rerun. Desktop suggestion screenshot inspected. App67/groceries6/grocery-CSS5/worker47. Browser emulation only; no physical-device verification or production data writes.
 
 ## Visible Grocery View Controls
 
