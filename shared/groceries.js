@@ -72,6 +72,9 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   buttons.forEach((button,index)=>button.setAttribute('aria-selected',String(index===next)));groceryInput.setAttribute('aria-activedescendant',buttons[next].id);buttons[next].scrollIntoView({block:'nearest'});
  });
  $('#grocery-add').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))hideSuggestions();});
+ const dismissOutside=event=>{if(!$('#grocery-add').contains(event.target))hideSuggestions();};
+ document.addEventListener('pointerdown',dismissOutside,true);
+ document.addEventListener('click',dismissOutside,true);
  async function addItem(source,{increase=false}={}){
   if(readOnly())return;const item=cleanItem({...source,catalogId:source.catalogId||source.id}),id=activeId(item),existing=active().find(row=>row.id===id);
   if(existing&&!increase){const row=host.querySelector(`[data-grocery-id="${CSS.escape(id)}"]`);row?.scrollIntoView({block:'nearest',behavior:'smooth'});expanded.add(id);render();if(!await confirmAction('Already on your list',item.name+' · '+displayQty(existing.value)+'. Increase by '+displayQty(item)+'?','Increase quantity'))return;increase=true;}

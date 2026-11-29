@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Dismiss Grocery Suggestions Outside
+
+Outside pointer-down and click now dismiss grocery suggestions in capture phase, including clicks on non-focusable areas or controls that retain focus/stop bubbling. Typed text remains; no grocery command is sent. Inside composer/suggestion interactions retain their normal behavior. Desktop/mobile synthetic tests passed actual clicks, touch taps, click-only activation, retained focus, cleared selection/ARIA, unchanged draft and unchanged shopping data. Existing grocery workflow tests (80 layouts) and offline shell passed. App69/groceries8/worker49; no backend/rules changes, production data writes or physical-device verification.
+
 ## Meal Weekdays and Earlier Days
 
 Today and Tomorrow now show full weekday names beside the date. Show previous days reveals seven earlier editable dated rows at a time; Back to today collapses history without deleting records or changing the upcoming ten-day range. Cross-year dates include the year. Expansion is transient and resets on refresh/workspace reset. Existing listeners already provide dated meal records; no new queries, empty writes, backend or rules changes.
