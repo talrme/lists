@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,catalogView,suggestions,initialStores} from '../shared/grocery-catalog.js';
-import {activeId,cleanItem,reduceCommand,projected,groceryDay,groupedPurchases,frequentItems} from '../shared/grocery-core.js';
+import {activeId,cleanItem,reduceCommand,projected,groceryDay,groupedPurchases,frequentItems,refsFor} from '../shared/grocery-core.js';
 const item=cleanItem({id:'c-apples',catalogId:'c-apples',name:'Apples',category:'Produce',quantity:1,unit:'each'});
 const add=(increase=false,quantity=1)=>({action:'write',rows:[{id:activeId(item),key:item.catalogId,kind:'add',increase,value:{...item,quantity}}]});
 const purchase={action:'purchase',itemId:activeId(item),purchaseId:'purchase-1',at:Date.parse('2026-11-21T22:00:00Z'),storeId:'berkeley-bowl'};
@@ -45,4 +45,34 @@ test('all stores share a Pacific-day shop; undone purchases leave history and fr
  assert.equal(groceryDay(Date.parse('2026-11-22T07:59:00Z')),'2026-11-21');assert.equal(groceryDay(Date.parse('2026-11-22T08:00:00Z')),'2026-11-22');
  const rows=Array.from({length:4},(_,index)=>({collection:'groceryPurchases',id:String(index),value:{...item,day:'2026-11-'+(20+Math.floor(index/2)),storeId:index%2?'a':'b',undone:false}}));assert.equal(groupedPurchases(rows).length,2);assert.equal(frequentItems(rows).length,0);
  rows.push({value:{...item,day:'2026-11-22',undone:false}});assert.equal(frequentItems(rows).length,1);rows.at(-1).value.undone=true;assert.equal(frequentItems(rows).length,0);
+});
+test('remembered shopping adds and steppers save final defaults atomically',()=>{
+ const first=reduceCommand([],{...add(false,4),rememberDefaults:true});assert.equal(first.length,2);assert.equal(first.find(row=>row.type==='catalog').value.quantity,4);assert.equal(first.find(row=>row.type==='catalog').rev,1);
+ const delta={action:'write',rememberDefaults:true,rows:[{kind:'delta',id:activeId(item),delta:1}]};assert.deepEqual(refsFor(delta),[['groceries',activeId(item)],['groceries','catalog--c-apples']]);
+ const increased=reduceCommand(first,delta);assert.equal(increased.find(row=>row.type==='catalog').value.quantity,5);assert.equal(increased.find(row=>row.type==='item').value.quantity,5);
+ const duplicate=reduceCommand(increased,{...add(true,5),rememberDefaults:true});assert.equal(duplicate.find(row=>row.type==='catalog').value.quantity,10);
+ assert.deepEqual(reduceCommand(increased,{...add(),rememberDefaults:true},{reconcile:true}),[]);
+});
+test('edited details preserve catalog metadata and can deliberately clear notes',()=>{
+ const base=reduceCommand([],{...add(),rememberDefaults:true}),catalog=base.find(row=>row.type==='catalog');Object.assign(catalog.value,{aliases:['favorite apples'],locations:{'berkeley-bowl':'produce'},archived:true,source:'Household'});
+ const patch={action:'write',rememberDefaults:true,rows:[{id:activeId(item),key:item.catalogId,type:'item',kind:'patch',expectedRev:1,value:{name:'Our apples',category:'Frozen',quantity:2,unit:'bag',notes:'For pie',locations:{},active:true}}]};
+ const changed=reduceCommand(base,patch),defaults=changed.find(row=>row.type==='catalog').value;assert.deepEqual(defaults,{...catalog.value,name:'Our apples',category:'Frozen',quantity:2,unit:'bag',notes:'For pie'});
+ const cleared=reduceCommand(changed,{...patch,rows:[{...patch.rows[0],expectedRev:2,value:{notes:''}}]});assert.equal(cleared.find(row=>row.type==='catalog').value.notes,'');
+ assert.throws(()=>reduceCommand(changed,patch),/another phone/);assert.equal(base.find(row=>row.type==='catalog').value.quantity,1);
+});
+test('initial aliases survive first use and old queued commands do not change defaults',()=>{
+ const cucumber=cleanItem({id:'c-cucumbers',name:'Cucumbers',category:'Produce',quantity:2,unit:'each'}),command={action:'write',rememberDefaults:true,rows:[{id:activeId(cucumber),key:cucumber.catalogId,kind:'add',value:cucumber}]};
+ const first=reduceCommand([],command);assert(first.find(row=>row.type==='catalog').value.aliases.includes('cuke'));
+ const legacy={action:'write',rows:[{kind:'delta',id:activeId(cucumber),delta:1}]},queued=projected(first,[{command:legacy}]);assert.equal(queued.find(row=>row.type==='catalog').value.quantity,2);assert.equal(queued.find(row=>row.type==='item').value.quantity,3);
+});
+test('legacy purchase, undo, removal and skipped stale steppers never rewrite defaults',()=>{
+ const first=reduceCommand([],{...add(),rememberDefaults:true}),bought=reduceCommand(first,purchase);assert(bought.every(row=>row.type!=='catalog'));
+ assert(reduceCommand(bought,{action:'undo',itemId:purchase.itemId,purchaseId:purchase.purchaseId}).every(row=>row.type!=='catalog'));
+ const delta={action:'write',rememberDefaults:true,rows:[{kind:'delta',id:activeId(item),delta:1}]};assert.deepEqual(reduceCommand(bought,delta,{reconcile:true}),[]);
+ const removed=reduceCommand(first,{action:'write',rememberDefaults:true,rows:[{kind:'patch',type:'item',key:item.catalogId,id:activeId(item),value:{active:false}}]});assert(removed.every(row=>row.type!=='catalog'));
+});
+test('buying an existing item remembers its last-used details without rewriting history',()=>{
+ const first=reduceCommand([],add(false,3)),command={...purchase,rememberDefaults:true},bought=reduceCommand(first,command),defaults=bought.find(row=>row.type==='catalog');assert.equal(defaults.value.quantity,3);assert.equal(defaults.rev,1);assert.equal(bought.find(row=>row.type==='purchase').value.quantity,3);
+ assert(refsFor(command).some(([collection,id])=>collection==='groceries'&&id==='catalog--c-apples'));assert.deepEqual(reduceCommand(bought,command,{reconcile:true}),[]);
+ assert(reduceCommand(bought,{action:'undo',itemId:purchase.itemId,purchaseId:purchase.purchaseId}).every(row=>row.type!=='catalog'));
 });

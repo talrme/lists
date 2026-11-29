@@ -5,7 +5,7 @@ import {PLAYGROUND_ID,isPlayground,playgroundEnvironment,playgroundDraft,playgro
 import {openDeviceStore,scopeKey,pointerKey,projectTasks,changedFields,mergeResults} from './device-store.js?v=3';
 import {validateReview} from './asana-review-core.js?v=1';
 import {organizerStore} from './organizer.js?v=3';
-import {groceryStore} from './grocery-store.js?v=1';
+import {groceryStore} from './grocery-store.js?v=2';
 import {importDrafts} from './asana-import-core.js?v=1';
 import {completionPatch} from './completed-today.js?v=1';
 const VERSION='13.3.0';

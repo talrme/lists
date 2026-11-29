@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Remember Last-Used Grocery Defaults
+
+Shopping adds, detail saves, quantity steppers and purchases now opt into atomic catalog remembering. The reducer derives the final quantity/details from the transaction's current item, never from a stale UI estimate. Matching catalog refs are read in the same transaction; aliases, store mappings, archive/source metadata survive. Legacy queued commands remain unchanged. No retroactive migration, template/history rewrite, backend schema or rules change. Shared defaults follow successful command/replay order, including offline changes uploaded later.
+
+Passed all 86 pure tests, remembered-defaults browser workflow, grocery regressions at 80 width/style/palette combinations, autocomplete/outside dismissal, offline shell and draft-safe updates. Actual Firebase SDK/demo-emulator tests passed two-device category/unit/note changes, offline cold quantity reload/replay, concurrent steppers converging on the final catalog total, purchase/Undo, duplicate receipts and existing household/privacy regressions. The concurrency assertion explicitly waits for server convergence, not an intermediate per-device pending count. App70/groceries9/grocery-core2/grocery-store2/firebase-grocery2/guide24/worker50. Synthetic test data only; no production writes or physical-device claims.
+
 ## Dismiss Grocery Suggestions Outside
 
 Outside pointer-down and click now dismiss grocery suggestions in capture phase, including clicks on non-focusable areas or controls that retain focus/stop bubbling. Typed text remains; no grocery command is sent. Inside composer/suggestion interactions retain their normal behavior. Desktop/mobile synthetic tests passed actual clicks, touch taps, click-only activation, retained focus, cleared selection/ARIA, unchanged draft and unchanged shopping data. Existing grocery workflow tests (80 layouts) and offline shell passed. App69/groceries8/worker49; no backend/rules changes, production data writes or physical-device verification.

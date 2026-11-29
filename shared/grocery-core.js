@@ -1,4 +1,5 @@
 import {dayKey} from './core.js?v=organizer1';
+import {catalog} from './grocery-catalog.js?v=1';
 export const groceryDay=at=>dayKey(at,'America/Los_Angeles');
 export const docId=(type,key)=>type+'--'+key;
 export function quantity(value){const n=Number(value);if(!Number.isFinite(n)||n<=0||n>9999)throw new Error('Choose a quantity above 0 and at most 9,999.');return Math.round(n*1000)/1000;}
@@ -8,8 +9,9 @@ export function cleanItem(item){
 }
 export function activeId(item){return docId('item',item.catalogId);}
 export function refsFor(command){
- if(command.action==='purchase'||command.action==='undo')return [['groceries',command.itemId],['groceryPurchases',command.purchaseId]];
- return command.rows.map(row=>['groceries',row.id]);
+ if(command.action==='purchase'||command.action==='undo')return [['groceries',command.itemId],['groceryPurchases',command.purchaseId],...(command.action==='purchase'&&command.rememberDefaults?[['groceries',docId('catalog',command.itemId.slice(6))]]:[])];
+ const ids=command.rows.flatMap(row=>[row.id,...(command.rememberDefaults&&row.id.startsWith('item--')&&row.value?.active!==false?[docId('catalog',row.id.slice(6))]:[])]);
+ return [...new Set(ids)].map(id=>['groceries',id]);
 }
 // The same reducer powers durable offline previews and retry-safe server transactions.
 export function reduceCommand(values,command,{reconcile=false}={}){
@@ -37,6 +39,15 @@ export function reduceCommand(values,command,{reconcile=false}={}){
   }else if(row.kind==='patch'){
    if(row.expectedRev!=null&&(old?.rev||0)!==row.expectedRev)throw new Error('This changed on another phone. Reopen it before saving.');
    update('groceries',row.id,{type:row.type,key:row.key,value:{...value,...row.value}});
+  }
+ }
+ if(command.rememberDefaults&&['write','purchase'].includes(command.action)){
+  for(const path of [...touched]){
+   const item=next.find(row=>row.collection+'/'+row.id===path);if(item?.type!=='item'||!item.value.active&&command.action!=='purchase')continue;
+   const key=item.value.catalogId,id=docId('catalog',key),old=get('groceries',id),base=catalog.find(entry=>entry.id===key),{name,category,quantity,unit,notes}=item.value;
+   // Remember the committed shopping values, retaining catalog-only metadata.
+   const value={aliases:[],archived:false,source:'Household',locations:{},...(base?{aliases:base.aliases,archived:base.archived,source:base.source,locations:base.locations}:{}),...old?.value,name,category,quantity,unit,notes:notes||''};
+   put('groceries',id,{type:'catalog',key,rev:touched.has('groceries/'+id)?old.rev:(old?.rev||0)+1,value});
   }
  }
  return refsFor(command).filter(([collection,id])=>touched.has(collection+'/'+id)).map(([collection,id])=>get(collection,id)).filter(Boolean);
