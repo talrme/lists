@@ -44,7 +44,7 @@ Read [README.md](README.md), [AI_README.md](AI_README.md), and [FIREBASE_SETUP.m
 
 ## Verification and Publishing
 
-Release gate: the saved-list/recent-shop deletion client is prepared locally. Do not push that client (or a later commit containing it) until the owner confirms publication of the complete rules from rules-only commit `28e6860`. Update FIREBASE_SETUP/AI_README/this gate after confirmation. Only the rules preparation is currently published.
+The owner confirmed publication of shop-deletion rules from `28e6860` on November 29, 2026, clearing that client release gate. This is owner confirmation, not independent verification of production rules.
 
 Use focused tests from AI_README's matrix, with broader production/phone checks for shared UI changes and rules/admin emulator checks for security/sync. Keep the one-minute Quick guide accurate. Bump worker/generator/module versions for shell edits, run build, and verify offline/update behavior. Preserve drafts and unsynced edits while testing.
 

@@ -1,10 +1,10 @@
 # Verification — November 29, 2026
 
-## Prepared Saved List and Recent Shop Deletion Client
+## Saved List and Recent Shop Deletion
 
 Added confirmed trash buttons to saved lists (revision-checked archive) and Recent shops (monotonic Pacific-day cutoff record). No purchase/item/catalog mutation for shop deletion; retained snapshots keep Undo safe. New same-day purchases after cutoff reappear, but older paged/offline purchases do not. Deleted shops leave frequency and purchase-driven unit rankings. Both views refresh live and guard read-only, scope, repeated clicks and updates during confirmation/save.
 
-Passed all 109 pure tests; synthetic deletion/cancel/preservation/reload/new-same-day/Undo checks at 320/390/1280px; existing grocery workflow (80 layouts), units, offline-shell and guarded-update suites. Actual SDK/demo-emulator suite passed household list removal, offline shop delete/cold reload/reconnect, partner synchronization and unchanged item/catalog data. Rules suite passed all 179 checks in the rules-only commit 28e6860. Phone screenshot inspected. Client is local and unreleased pending owner rule-publication confirmation. App84/groceries23/core4/store4/units2/grocery-CSS15/guide31/worker64. No production data writes or physical-device verification.
+Passed all 109 pure tests; synthetic deletion/cancel/preservation/reload/new-same-day/Undo checks at 320/390/1280px; existing grocery workflow (80 layouts), units, offline-shell and guarded-update suites. Actual SDK/demo-emulator suite passed household list removal, offline shop delete/cold reload/reconnect, partner synchronization and unchanged item/catalog data. Rules suite passed all 179 checks in the rules-only commit 28e6860. Phone screenshot inspected. The owner confirmed publication of rules-only commit 28e6860 on November 29, 2026, clearing the release gate (not independently verified). App84/groceries23/core4/store4/units2/grocery-CSS15/guide31/worker64. No production data writes or physical-device verification.
 
 ## Recent Shop Deletion Rules Preparation
 
