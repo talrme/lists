@@ -47,6 +47,13 @@
 .store-aisle-placeholder{opacity:.3}
 .store-aisle-chosen,.store-aisle-float{background:var(--surface);border-radius:5px}
 .store-aisle-float{opacity:.95;box-shadow:0 4px 12px #0002}
+.grocery-new-choice{margin-top:8px;min-width:0;font-size:12px}
+.grocery-new-choice[hidden]{display:none}
+.grocery-new-choice>label{display:block;margin-bottom:6px;color:var(--muted)}
+.grocery-new-choice>div{display:flex;align-items:center;gap:4px;min-width:0}
+.grocery-new-choice>div>input{flex:1;min-width:0}
+.grocery-new-choice .icon-button{width:44px;height:44px;flex-shrink:0;color:var(--accent)}
+.grocery-new-choice .grocery-choice-error{display:block;margin-top:4px;color:var(--danger)}
 .aisle-plan-export>summary{font-size:13px;min-height:44px;cursor:pointer;display:list-item;padding-top:12px}
 #grocery-aisle-import textarea{font-family:monospace;font-size:13px;resize:vertical;overflow-wrap:anywhere}
 #grocery-aisle-import [data-plan-results]>h3{font-size:15px;margin:16px 0 8px}

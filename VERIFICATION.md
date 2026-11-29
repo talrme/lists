@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## New Aisles and Categories From Item Editors
+
+Shopping/catalog editors now offer Add new… in both Store aisle and Category, with inline name/check/cancel and direct Save support. Other remains. New store aisles are staged locally and save atomically with item/catalog location mapping using the captured store revision. New categories live in ordinary item/catalog values and are reusable throughout loaded household choices, including the table; preserve unknown/current categories. Close discards drafts; normalized duplicate names reuse choices. Global Save errors stay separate from inline-name errors.
+
+Passed all 106 pure tests and dedicated synthetic new-choice checks for draft cancellation, direct Save, existing-name reuse, custom category reopening/reuse, catalog editor, persisted mappings, Enter/Escape, 320/390/1280px layouts and atomic stale-store rejection. Existing store UX, aisle/table workflow, 80-layout groceries, 60-layout quantity editor, row-quantity, offline-shell and guarded-update suites passed. Actual SDK/demo-emulator suite verified new aisle/category creation and household sync with unchanged rules. Phone screenshot inspected. App83/groceries22/location-field3/catalog-table2/grocery-CSS14/guide30/worker63. No new rules/schema or production writes; browser/emulator testing, not physical-device verification.
+
 ## Drag Store Aisles
 
 Added Lucide dotted drag handles using the existing vendored Sortable. Mouse starts without a hold; touch uses 150ms. Handles alone initiate reordering; inputs retain editing and the rest of the modal scrolls normally. Drag captures unsaved names and reorders stable aisle IDs in the local draft. Save uses the ordinary store revision guard; Cancel discards. Existing keyboard up/down controls remain. Sortable disposal on close/reopen/workspace reset is idempotent, with read-only/context/saving guards and reduced-motion-aware animation. No catalog mappings or grocery items are rewritten.

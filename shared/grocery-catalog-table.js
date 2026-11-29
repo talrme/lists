@@ -1,6 +1,7 @@
-import {categories,defaultStore,normalize} from './grocery-catalog.js?v=2';
+import {defaultStore,normalize} from './grocery-catalog.js?v=2';
 import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=1';
 import {esc} from './task-fields.js?v=organizer1';
+import {categoryNames} from './grocery-category-field.js?v=1';
 
 export function catalogTable({getRows,stores,send,readOnly,context,close,onList,initialStore}){
  const node=document.createElement('form');node.id='grocery-catalog-table';node.className='grocery-catalog-table';node.setAttribute('aria-label','Edit catalog categories and aisles');
@@ -26,6 +27,7 @@ export function catalogTable({getRows,stores,send,readOnly,context,close,onList,
   const active=new Set(getRows().filter(row=>row.type==='item'&&row.value.active).map(row=>row.value.catalogId)),query=normalize(node.querySelector('[data-table-search]').value),items=catalogItems(getRows()).filter(item=>(filter==='shopping'?active.has(item.id):!item.archived)&&normalize(item.name).includes(query)),wanted=new Set(items.map(item=>item.id));
   for(const [id,entry]of entries)if(!wanted.has(id)&&!entry.draft&&!entry.pending)entry.row.remove();
   let cursor=body.firstElementChild;
+  const knownCategories=categoryNames(getRows());
   for(const item of items){
    let entry=entries.get(item.id);
    if(!entry){
@@ -36,7 +38,7 @@ export function catalogTable({getRows,stores,send,readOnly,context,close,onList,
     row.querySelector('[data-cell-retry]').onclick=()=>void save(entry);
    }
    entry.row.querySelector('th>span').textContent=item.name+(item.archived?' (archived)':'');
-   const category=entry.draft?.category??item.category,categoryMarkup=[...new Set([...categories,'Other',category])].map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');
+   const category=entry.draft?.category??item.category,categoryMarkup=[...new Set([...knownCategories,category])].map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');
    if(entry.category.innerHTML!==categoryMarkup)entry.category.innerHTML=categoryMarkup;entry.category.value=category;
    const aisle=entry.draft?.locations?.[storeId]??item.locations?.[storeId]??'',aisleMarkup=options(locations,aisle);if(entry.aisle.innerHTML!==aisleMarkup)entry.aisle.innerHTML=aisleMarkup;entry.aisle.value=aisle;
    entry.aisle.setAttribute('aria-label','Aisle for '+item.name);entry.category.setAttribute('aria-label','Category for '+item.name);entry.aisle.disabled=readOnly()||entry.pending||!storeId;entry.category.disabled=readOnly()||entry.pending;entry.row.querySelector('[data-cell-retry]').hidden=!entry.error.textContent;
