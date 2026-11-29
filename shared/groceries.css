@@ -6,6 +6,14 @@
 .grocery-item-form>.grocery-form-top{gap:12px;padding:0 0 4px;min-height:44px}
 .grocery-item-form>.grocery-form-top>button{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:600}
 .grocery-item-form>.grocery-form-top>button[data-close]{color:var(--muted)}
+.grocery-item-form>.grocery-field-pair{grid-template-columns:minmax(144px,1.3fr) minmax(0,1fr)}
+.grocery-quantity-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:stretch;min-width:0;background:var(--bg);border-radius:5px}
+.grocery-quantity-stepper>button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;color:var(--accent);border-radius:5px}
+.grocery-quantity-stepper>button:disabled{cursor:default}
+.grocery-quantity-stepper>button:hover:not(:disabled){background:var(--soft)}
+.grocery-quantity-stepper svg{width:18px;height:18px}
+.grocery-form .grocery-quantity-stepper>input{padding:9px 3px;text-align:center;appearance:textfield}
+.grocery-quantity-stepper>input::-webkit-inner-spin-button,.grocery-quantity-stepper>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .grocery-location-label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .grocery-location-label>label{flex-shrink:0}
 .grocery-location-label>button{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;min-height:36px;color:var(--muted);font-size:12px;text-align:right;padding:2px 0}

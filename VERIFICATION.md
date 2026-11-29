@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Item Editor Quantity Steppers
+
+Shopping/catalog item forms now place 44px minus/plus buttons around the editable decimal quantity. Whole numbers change by one; fractions move to the adjacent integer in the requested direction. Minus stops at one or preserves manually typed sub-one fractions; plus caps at 9,999. Blank/zero follows the existing one-item baseline. Buttons do not focus the typing keyboard, submit the form or save until Save. Manual decimal typing, Close discard, catalog-default remembering and read-only guards remain intact. Shopping-row quantity behavior and saved templates are unchanged.
+
+Passed all 96 pure tests and dedicated quantity tests across 60 phone/desktop/style/palette combinations, including fractional stepping/typing/saving, bounds, blank/zero, keyboard button activation, no autofocus, touch target geometry, cancellation and catalog-only editing. Existing grocery regressions (80 layouts), compact-editor/store checks, offline shell (including the new module) and guarded update tests passed. Phone screenshot inspected. App74/groceries13/quantity1/grocery-CSS10/worker54. No backend/schema/rules changes or production writes; browser emulation only.
+
 ## Quick Aisles and Catalog Table
 
 Purchase notices now offer Set aisle alongside the independent Undo action. The captured purchase store seeds a compact select-and-save form; only the catalog mapping changes, so purchase history/item revisions and Undo stay intact. View Options uses two mode sections with disabled/grayed inactive options: category can show known store aisles; store aisles can show shopping categories. Both subtitle switches default off/device-local. Unknown aisles stay blank.
