@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Meal Weekdays and Earlier Days
+
+Today and Tomorrow now show full weekday names beside the date. Show previous days reveals seven earlier editable dated rows at a time; Back to today collapses history without deleting records or changing the upcoming ten-day range. Cross-year dates include the year. Expansion is transient and resets on refresh/workspace reset. Existing listeners already provide dated meal records; no new queries, empty writes, backend or rules changes.
+
+Passed four pure meal tests, including backward windows across year/DST boundaries, and the expanded meal browser suite across 60 width/style/palette combinations. Verified earlier saved meals load/edit/save, Enter advances from yesterday to Today, expansion preserves Today node identity, collapse/re-expansion retains past edits, plus existing autosave/focus/failure/reset/rollover behavior. Grocery workflow regressions (80 layouts), refresh-navigation and offline-shell suites passed. Phone history screenshot inspected. App68/groceries7/meal-plan3/grocery-CSS6/worker48. Synthetic fixtures only, no production data writes or physical-device claims.
+
 ## Grocery Suggestion Keyboard
 
 Added Up/Down suggestion highlighting with input-retained focus and accessible combobox/listbox state. Enter adds the highlighted catalog item through the existing grocery command. Query changes clear selection; Escape/Tab/outside focus dismiss it. Click/touch selection and unselected exact-name/alias/new-item submission remain intact. No backend/rules/data changes.

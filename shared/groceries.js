@@ -2,7 +2,7 @@ import {catalogView,catalogId,categories,initialStores,units,normalize,suggestio
 import {activeId,cleanItem,docId,groupedPurchases,frequentItems} from './grocery-core.js?v=1';
 import {esc} from './task-fields.js?v=organizer1';
 import {completionPress} from './completion-press.js?v=1';
-import {createMealPlan} from './meal-plan.js?v=2';
+import {createMealPlan} from './meal-plan.js?v=3';
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const icons=()=>window.lucide?.createIcons({attrs:{'stroke-width':1.8}});
 const options=(values,current)=>values.map(value=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(value)}</option>`).join('');

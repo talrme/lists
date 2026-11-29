@@ -9,6 +9,13 @@ test('meal days are ten calendar dates, including weekends and month/year/DST bo
  }
  assert.throws(()=>mealDays('bad'));assert.throws(()=>mealDays('2026-02-30'));
 });
+test('previous meal days extend backward without moving the future window',()=>{
+ for(const start of ['2026-01-03','2026-03-09','2026-11-03']){
+  const normal=mealDays(start),history=mealDays(start,14);assert.equal(history.length,24);assert.deepEqual(history.slice(14),normal);assert.equal(new Set(history).size,24);assert.deepEqual(history,[...history].sort());
+ }
+ assert.equal(mealDays('2026-01-03',7)[0],'2025-12-27');
+ for(const count of [-1,1.5,NaN,Infinity,'7'])assert.throws(()=>mealDays('2026-01-03',count));
+});
 test('meal commands preserve multiline text and use the calendar date, with blank clearing and bounded input',()=>{
  const command=mealCommand('2026-11-28','  Pasta\nSalad  '),row=command.rows[0];
  assert.equal(row.id,'meal--2026-11-28');assert.equal(row.type,'meal');assert.equal(row.key,'2026-11-28');assert.deepEqual(row.value,{text:'Pasta\nSalad'});

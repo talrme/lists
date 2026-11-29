@@ -1,9 +1,9 @@
 import {dayKey,addDays,validDay} from './core.js?v=organizer1';
 import {docId} from './grocery-core.js?v=1';
 
-export function mealDays(start=dayKey()){
- if(!validDay(start))throw new Error('Choose a valid meal date.');
- return Array.from({length:10},(_,index)=>addDays(start,index));
+export function mealDays(start=dayKey(),previous=0){
+ if(!validDay(start)||!Number.isSafeInteger(previous)||previous<0)throw new Error('Choose a valid meal date and previous-day count.');
+ return Array.from({length:10+previous},(_,index)=>addDays(start,index-previous));
 }
 
 export function mealCommand(day,text){
@@ -12,8 +12,13 @@ export function mealCommand(day,text){
 }
 
 export function createMealPlan({host,send,readOnly,context,notify}){
- const entries=new Map(),pending=new Set();let generation=0,records=new Map();
+ const entries=new Map(),pending=new Set();let generation=0,records=new Map(),previousDays=0;
  host.classList.add('meal-plan');host.setAttribute('aria-label','Meal plan');
+ const history=document.createElement('div'),rowsHost=document.createElement('div');history.className='meal-plan-history';
+ history.innerHTML='<button type="button" class="text-button" data-meal-previous><i data-lucide="chevron-up" aria-hidden="true"></i><span>Show previous days</span></button><button type="button" class="text-button" data-meal-today hidden>Back to today</button>';
+ host.append(history,rowsHost);
+ history.querySelector('[data-meal-previous]').onclick=()=>{previousDays+=7;render();};
+ history.querySelector('[data-meal-today]').onclick=()=>{previousDays=0;render();entries.get(dayKey())?.row.scrollIntoView({block:'nearest'});};
  const busy=()=>host.toggleAttribute('data-saving',pending.size>0);
  function fit(input){if(!input.getClientRects().length)return;input.style.height='auto';input.style.height=Math.max(44,input.scrollHeight)+'px';}
  function refresh(entry){
@@ -35,12 +40,14 @@ export function createMealPlan({host,send,readOnly,context,notify}){
   }
  }
  function render(){
-  const days=mealDays(),wanted=new Set(days),today=days[0];
+  const today=dayKey(),days=mealDays(today,previousDays),wanted=new Set(days);
+  history.querySelector('[data-meal-previous] span').textContent=previousDays?'Show 7 earlier days':'Show previous days';
+  history.querySelector('[data-meal-today]').hidden=previousDays===0;
   for(const [day,entry] of entries)if(!wanted.has(day)){
    if(entry.dirty||entry.saving||document.activeElement===entry.input)days.unshift(day);
    else{clearTimeout(entry.timer);entry.row.remove();entries.delete(day);}
   }
-  days.forEach((day,index)=>{
+  days.sort();days.forEach((day,index)=>{
    let entry=entries.get(day);
    if(!entry){
     const row=document.createElement('div');row.className='meal-plan-row';row.dataset.mealDay=day;
@@ -48,7 +55,7 @@ export function createMealPlan({host,send,readOnly,context,notify}){
     const input=row.querySelector('textarea'),error=row.querySelector('small');input.id='meal-'+day;error.id='meal-error-'+day;input.setAttribute('aria-describedby',error.id);row.querySelector('label').htmlFor=input.id;
     entry={day,row,input,error,remote:'',dirty:false,saving:false,version:0,timer:null};entries.set(day,entry);
     input.oninput=()=>{entry.version++;entry.dirty=true;error.textContent='';fit(input);clearTimeout(entry.timer);entry.timer=setTimeout(()=>void save(entry),500);};
-    input.onblur=()=>{if(entry.dirty)void save(entry);else refresh(entry);if(!mealDays().includes(entry.day))render();};
+    input.onblur=()=>{if(entry.dirty)void save(entry);else refresh(entry);if(!mealDays(dayKey(),previousDays).includes(entry.day))render();};
     input.onkeydown=event=>{
      if(event.key!=='Enter'||event.shiftKey||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||event.keyCode===229)return;
      event.preventDefault();if(readOnly())return;
@@ -58,10 +65,10 @@ export function createMealPlan({host,send,readOnly,context,notify}){
    }
    const date=new Date(day+'T12:00:00Z'),label=entry.row.querySelector('label');
    label.querySelector('strong').textContent=day===today?'Today':day===addDays(today,1)?'Tomorrow':new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}).format(date);
-   label.querySelector('span').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(date);
+   label.querySelector('span').textContent=new Intl.DateTimeFormat('en-US',{...(day===today||day===addDays(today,1)?{weekday:'long'}:{}),month:'short',day:'numeric',...(day.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{}),timeZone:'UTC'}).format(date);
    entry.input.setAttribute('aria-label','Meals for '+day);
    entry.input.enterKeyHint=index===days.length-1?'done':'next';
-   if(host.children[index]!==entry.row)host.insertBefore(entry.row,host.children[index]||null);refresh(entry);
+   if(rowsHost.children[index]!==entry.row)rowsHost.insertBefore(entry.row,rowsHost.children[index]||null);refresh(entry);
   });
  }
  return {
@@ -69,6 +76,6 @@ export function createMealPlan({host,send,readOnly,context,notify}){
   flush:()=>Promise.all([...entries.values()].map(save)),
   hasDraft:()=>[...entries.values()].some(entry=>entry.dirty),
   discard(){for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.value=entry.remote;entry.error.textContent='';fit(entry.input);}},
-  reset(){generation++;for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.onblur=null;entry.input.oninput=null;entry.input.onkeydown=null;}entries.clear();pending.clear();records.clear();host.replaceChildren();busy();}
+  reset(){generation++;for(const entry of entries.values()){clearTimeout(entry.timer);entry.dirty=false;entry.input.onblur=null;entry.input.oninput=null;entry.input.onkeydown=null;}entries.clear();pending.clear();records.clear();previousDays=0;rowsHost.replaceChildren();history.querySelector('[data-meal-today]').hidden=true;history.querySelector('[data-meal-previous] span').textContent='Show previous days';host.replaceChildren(history,rowsHost);busy();}
  };
 }
