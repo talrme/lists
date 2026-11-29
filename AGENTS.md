@@ -44,6 +44,8 @@ Read [README.md](README.md), [AI_README.md](AI_README.md), and [FIREBASE_SETUP.m
 
 ## Verification and Publishing
 
+Release gate: the saved-list/recent-shop deletion client is prepared locally. Do not push that client (or a later commit containing it) until the owner confirms publication of the complete rules from rules-only commit `28e6860`. Update FIREBASE_SETUP/AI_README/this gate after confirmation. Only the rules preparation is currently published.
+
 Use focused tests from AI_README's matrix, with broader production/phone checks for shared UI changes and rules/admin emulator checks for security/sync. Keep the one-minute Quick guide accurate. Bump worker/generator/module versions for shell edits, run build, and verify offline/update behavior. Preserve drafts and unsynced edits while testing.
 
 Ordinary pushes are permitted, but explicit local-only previews must remain unpushed until approved. Do not re-create old staging folders or copy Huck's public backend configuration.

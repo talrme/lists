@@ -1,4 +1,4 @@
-import {projected,refsFor,reduceCommand} from './grocery-core.js?v=3';
+import {projected,refsFor,reduceCommand} from './grocery-core.js?v=4';
 export function groceryStore({sdk,db,device,project,events}){
  let scope=null,key='',record=null,epoch=0,stops=[],started=false,flushing=false,retry=null,error='',historyCursor=null,historyPaged=false,hasOlder=false,buffer=[];
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('lists-groceries-'+project):null;

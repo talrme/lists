@@ -1,5 +1,5 @@
 import {dayKey,addDays,validDay} from './core.js?v=organizer1';
-import {docId} from './grocery-core.js?v=3';
+import {docId} from './grocery-core.js?v=4';
 
 export function mealDays(start=dayKey(),previous=0){
  if(!validDay(start)||!Number.isSafeInteger(previous)||previous<0)throw new Error('Choose a valid meal date and previous-day count.');

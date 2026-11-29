@@ -10,6 +10,7 @@ export function cleanItem(item){
 }
 export function activeId(item){return docId('item',item.catalogId);}
 export function refsFor(command){
+ if(command.action==='hide-shop')return [['groceries',docId('shop',command.day)]];
  if(command.action==='purchase'||command.action==='undo')return [['groceries',command.itemId],['groceryPurchases',command.purchaseId],...(command.action==='purchase'&&command.rememberDefaults?[['groceries',docId('catalog',command.itemId.slice(6))]]:[])];
  const ids=command.rows.flatMap(row=>[row.id,...(command.rememberDefaults&&row.id.startsWith('item--')&&row.value?.active!==false?[docId('catalog',row.id.slice(6))]:[])]);
  return [...new Set(ids)].map(id=>['groceries',id]);
@@ -28,6 +29,10 @@ export function reduceCommand(values,command,{reconcile=false}={}){
   if(purchase.value.undone)throw new Error('This purchase has already been undone.');
   if(!item||item.value.active||item.rev!==purchase.value.itemRev)throw new Error('This item changed since purchase. Add it again from the catalog instead.');
   update('groceries',item.id,{value:{...item.value,active:true}});update('groceryPurchases',purchase.id,{value:{...purchase.value,undone:true}});
+ }else if(command.action==='hide-shop'){
+  if(typeof command.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(command.day)||!Number.isFinite(command.through)||command.through<0||command.through>8640000000000000)throw Error('This shop could not be removed. Reopen Recent shops.');
+  const id=docId('shop',command.day),old=get('groceries',id);
+  if((old?.value.deletedThrough??-1)<command.through)update('groceries',id,{type:'shop',key:command.day,value:{deletedThrough:command.through}});
  }else for(const row of command.rows){
   const old=get('groceries',row.id),value=old?.value||{};
   if(row.kind==='add'){
@@ -56,4 +61,9 @@ export function reduceCommand(values,command,{reconcile=false}={}){
 }
 export function projected(rows,operations=[]){let values=rows;for(const operation of operations){try{const changes=reduceCommand(values,operation.command),map=new Map(values.map(row=>[row.collection+'/'+row.id,row]));for(const row of changes)map.set(row.collection+'/'+row.id,row);values=[...map.values()];}catch{/* A stale operation remains reviewable, never resurrecting a remote purchase. */}}return values;}
 export function groupedPurchases(purchases){const days=new Map();for(const row of purchases.filter(row=>!row.value.undone)){const day=row.value.day;if(!days.has(day))days.set(day,[]);days.get(day).push(row);}return [...days].sort(([a],[b])=>b.localeCompare(a));}
+export function visiblePurchases(rows){const cutoffs=new Map(rows.filter(row=>row.type==='shop').map(row=>[row.key,row.value.deletedThrough]));return rows.filter(row=>(row.collection==='groceryPurchases'||row.type==='purchase')&&(!cutoffs.has(row.value.day)||row.value.at>cutoffs.get(row.value.day)));}
+export function hideShopCommand(rows,day,at=Date.now()){
+ const purchases=visiblePurchases(rows).filter(row=>row.value.day===day&&!row.value.undone);if(!purchases.length)throw Error('This shop is no longer in Recent shops.');
+ return {action:'hide-shop',day,through:purchases.reduce((through,row)=>Math.max(through,row.value.at),at)};
+}
 export function frequentItems(purchases){const runs=groupedPurchases(purchases).slice(0,10),counts=new Map(),items=new Map();for(const [,rows]of runs)for(const id of new Set(rows.map(row=>row.value.catalogId))){counts.set(id,(counts.get(id)||0)+1);items.set(id,rows.find(row=>row.value.catalogId===id).value);}return [...counts].filter(([,n])=>n>=3).map(([id])=>items.get(id));}

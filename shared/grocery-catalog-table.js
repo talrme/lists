@@ -1,7 +1,7 @@
 import {defaultStore,normalize} from './grocery-catalog.js?v=2';
-import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=1';
+import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=2';
 import {esc} from './task-fields.js?v=organizer1';
-import {categoryNames} from './grocery-category-field.js?v=1';
+import {categoryNames} from './grocery-category-field.js?v=2';
 
 export function catalogTable({getRows,stores,send,readOnly,context,close,onList,initialStore}){
  const node=document.createElement('form');node.id='grocery-catalog-table';node.className='grocery-catalog-table';node.setAttribute('aria-label','Edit catalog categories and aisles');

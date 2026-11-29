@@ -1,5 +1,5 @@
 import {catalogView} from './grocery-catalog.js?v=2';
-import {cleanItem,docId} from './grocery-core.js?v=3';
+import {cleanItem,docId} from './grocery-core.js?v=4';
 
 export function catalogItems(rows){
  const items=new Map(catalogView(rows).map(item=>[item.id,item]));
