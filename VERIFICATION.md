@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Existing Items Follow Recipe Defaults
+
+Existing shopping items now follow the saved-list Default to add choice, just like new items. The Already in shopping list note remains informational. Submission still leaves existing quantities unchanged unless Increase quantities already on list is enabled. Regression coverage checks selected existing/default-off ingredients and explicit quantity increases. App89/groceries28/worker69; no schema or rules changes.
+
 ## Clear Existing-Shopping Notes
 
 Add-from-list previews now show Already in shopping list beside the ingredient name, separately from quantity. Unknown/new items have no note. Scoped live updates change note visibility without replacing checkboxes or resetting manual/default selections. Existing items still start unchecked; fresh submission checks still prevent duplicate increases unless explicitly enabled. Passed the saved-default workflow with existing/new labels, incoming removal/re-add updates, retained manual choices and no duplicate addition. Phone preview inspected. App88/groceries27/grocery-CSS18/worker68. No schema/rules changes or production writes.
