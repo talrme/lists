@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Remove Category Labels From Aisle View
+
+Removed Show categories when grouped by store aisles from the shared modal/drawer/Settings controls and removed its row subtitle rendering. Legacy local preference values are ignored, not migrated. Category view's optional known-aisle labels remain unchanged. Passed View Options (60 layouts), aisle/table workflow, offline shell and guarded-update suites with synthetic data only. App80/groceries19/guide28/worker60. No backend/schema changes or production writes.
+
 ## Reviewed Store Aisle Plans
 
 Added Stores & aisles -> Import aisle plan with current-shopping/setup copy, strict paste validation, read-only preview, before/after item locations and explicit aisle-removal warnings. Merge retains unmentioned aisles; explicit replace shows affected loaded assignments. Exact normalized names/aliases or catalog IDs only; unresolved references block the entire plan. Store/catalog revision guards and one ordinary grocery command preserve quantities/notes/other stores/shopping items/templates/history. Repeated plans no-op; changed previews require renewed review. Loading/read-only/draft/close/pending/failure/scope-reset guards tested. No new schema, rules, queries or backend bypass.
