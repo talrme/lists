@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Common Units First
+
+Shopping, catalog and saved-list unit menus now rank loaded purchase-unit frequency, excluding undone purchases. New households fall back to active groceries/catalog overrides and a common-first ordering. Existing unit values and the full option set remain intact; open editors do not reorder during incoming snapshots. No real history was read for development, no history queries added and no item/catalog values migrated.
+
+Passed all 99 pure tests and synthetic browser checks for history ranking, unchanged selected units, frozen open picker order, refreshed ordering on next open, catalog and saved-list consistency. Grocery workflow/layout regressions (80 combinations), offline shell and guarded updates passed. App75/groceries14/units1/worker55. No backend/rules changes or production writes; browser tests, not physical-device verification.
+
 ## Item Editor Quantity Steppers
 
 Shopping/catalog item forms now place 44px minus/plus buttons around the editable decimal quantity. Whole numbers change by one; fractions move to the adjacent integer in the requested direction. Minus stops at one or preserves manually typed sub-one fractions; plus caps at 9,999. Blank/zero follows the existing one-item baseline. Buttons do not focus the typing keyboard, submit the form or save until Save. Manual decimal typing, Close discard, catalog-default remembering and read-only guards remain intact. Shopping-row quantity behavior and saved templates are unchanged.
