@@ -4,9 +4,15 @@
 .grocery-view-tabs>button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:600}
 .grocery-view-tabs>button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
 .grocery-shopping-panel .grocery-compose{margin-left:0}
-.grocery-view-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-.grocery-view-controls>label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 130px;font-size:12px;color:var(--muted)}
-.grocery-view-controls>label:last-child{flex-grow:2}
+.grocery-quick-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 16px;color:var(--muted);margin:2px 0 5px}
+.grocery-quick-actions>button{display:inline-flex;align-items:center;gap:5px;min-height:40px;font-size:12px;text-align:left}
+.grocery-quick-actions svg{width:14px;height:14px;flex-shrink:0}
+.grocery-view-controls{display:grid;gap:10px;margin:0 0 12px;padding:8px 0 14px;border-bottom:1px solid var(--line);min-width:0}
+.grocery-view-controls>strong{font-size:13px;font-weight:600}
+.grocery-view-controls>label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;color:var(--muted)}
+.grocery-grouping{display:flex;border:1px solid var(--line);border-radius:5px;padding:2px;gap:2px;min-width:0}
+.grocery-view-controls .grocery-grouping>button{display:block;flex:1;min-width:0;width:auto;min-height:40px;padding:6px;font-size:12px;text-align:center;border-radius:3px;color:var(--muted)}
+.grocery-view-controls .grocery-grouping>button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .grocery-view-controls select{width:100%;min-width:0;min-height:44px;padding:8px 28px 8px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
 .meal-plan{min-width:0}
 .meal-plan-history{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px;color:var(--muted)}

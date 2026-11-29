@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog,catalogView,suggestions,initialStores} from '../shared/grocery-catalog.js';
-import {activeId,cleanItem,reduceCommand,projected,groceryDay,groupedPurchases,frequentItems,refsFor} from '../shared/grocery-core.js';
+import {catalog,catalogView,suggestions,initialStores,defaultStore,suggestedLocation} from '../shared/grocery-catalog.js';
+import {activeId,cleanItem,inputQuantity,reduceCommand,projected,groceryDay,groupedPurchases,frequentItems,refsFor} from '../shared/grocery-core.js';
 const item=cleanItem({id:'c-apples',catalogId:'c-apples',name:'Apples',category:'Produce',quantity:1,unit:'each'});
 const add=(increase=false,quantity=1)=>({action:'write',rows:[{id:activeId(item),key:item.catalogId,kind:'add',increase,value:{...item,quantity}}]});
 const purchase={action:'purchase',itemId:activeId(item),purchaseId:'purchase-1',at:Date.parse('2026-11-21T22:00:00Z'),storeId:'berkeley-bowl'};
@@ -10,7 +10,7 @@ test('curated catalog has unique IDs, safe defaults, source labels and no old co
  assert.equal(catalog.length,412);assert.equal(new Set(catalog.map(item=>item.id)).size,catalog.length);
  assert(catalog.every(item=>item.quantity===1&&item.name&&!Object.keys(item.locations).length));assert.equal(catalog.filter(item=>item.source==='Added staple').length,13);
  assert.equal(suggestions(catalog,'cuke')[0].name,'Cucumbers');assert.equal(suggestions(catalog,'peppeorncini')[0].name,'Pepperoncini');
- assert(catalog.some(item=>item.name==='Frozen blueberries'));assert(catalog.some(item=>item.name==='Blueberries'));assert.equal(initialStores.length,2);assert(initialStores.every(store=>!store.locations.length));
+ assert(catalog.some(item=>item.name==='Frozen blueberries'));assert(catalog.some(item=>item.name==='Blueberries'));assert.equal(initialStores.length,2);assert(initialStores.find(store=>store.id===defaultStore).locations.length>0);assert.equal(initialStores.find(store=>store.id==='berkeley-bowl').locations.length,0);
 });
 test('catalog overrides do not rewrite shopping or purchase snapshots',()=>{
  const changed=catalogView([{type:'catalog',key:'c-apples',value:{name:'Our apples',quantity:3,locations:{'berkeley-bowl':'aisle-1'}}}]);
@@ -75,4 +75,16 @@ test('buying an existing item remembers its last-used details without rewriting 
  const first=reduceCommand([],add(false,3)),command={...purchase,rememberDefaults:true},bought=reduceCommand(first,command),defaults=bought.find(row=>row.type==='catalog');assert.equal(defaults.value.quantity,3);assert.equal(defaults.rev,1);assert.equal(bought.find(row=>row.type==='purchase').value.quantity,3);
  assert(refsFor(command).some(([collection,id])=>collection==='groceries'&&id==='catalog--c-apples'));assert.deepEqual(reduceCommand(bought,command,{reconcile:true}),[]);
  assert(reduceCommand(bought,{action:'undo',itemId:purchase.itemId,purchaseId:purchase.purchaseId}).every(row=>row.type!=='catalog'));
+});
+test('blank and zero editor quantities mean one; persisted commands remain positive-only',()=>{
+ for(const value of ['',0,'0','  ',null,undefined])assert.equal(inputQuantity(value),1);
+ assert.equal(inputQuantity('2.5'),2.5);for(const value of [-1,NaN,'bad',10000])assert.throws(()=>inputQuantity(value));assert.throws(()=>cleanItem({...item,quantity:0}));
+});
+test('store suggestions use known section names, never invented aisle numbers',()=>{
+ const store=initialStores.find(store=>store.id===defaultStore);assert.equal(suggestedLocation(store,'Produce'),'area-produce');assert.equal(suggestedLocation(store,'Frozen'),'area-frozen');assert.equal(suggestedLocation(store,'Unknown'),'');assert.equal(suggestedLocation(initialStores[1],'Produce'),'');assert.equal(suggestedLocation({locations:[{id:'custom',name:'Produce'}]},'Produce'),'custom');
+});
+test('editing one store location preserves other stores and later quantity changes',()=>{
+ const first=reduceCommand([],{...add(),rememberDefaults:true});first.find(row=>row.type==='catalog').value.locations={'berkeley-bowl':'aisle-old','trader-joes-emeryville':'area-produce'};
+ const command={action:'write',rememberDefaults:true,rows:[{id:activeId(item),key:item.catalogId,type:'item',kind:'patch',expectedRev:1,value:{...item,active:true},catalogLocations:{'trader-joes-emeryville':'area-frozen'}}]},changed=reduceCommand(first,command);assert.deepEqual(changed.find(row=>row.type==='catalog').value.locations,{'berkeley-bowl':'aisle-old','trader-joes-emeryville':'area-frozen'});
+ const stepped=reduceCommand(changed,{action:'write',rememberDefaults:true,rows:[{id:activeId(item),kind:'delta',delta:1}]});assert.deepEqual(stepped.find(row=>row.type==='catalog').value.locations,changed.find(row=>row.type==='catalog').value.locations);
 });

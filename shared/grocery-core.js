@@ -1,8 +1,9 @@
 import {dayKey} from './core.js?v=organizer1';
-import {catalog} from './grocery-catalog.js?v=1';
+import {catalog} from './grocery-catalog.js?v=2';
 export const groceryDay=at=>dayKey(at,'America/Los_Angeles');
 export const docId=(type,key)=>type+'--'+key;
 export function quantity(value){const n=Number(value);if(!Number.isFinite(n)||n<=0||n>9999)throw new Error('Choose a quantity above 0 and at most 9,999.');return Math.round(n*1000)/1000;}
+export const inputQuantity=value=>quantity(value==null||String(value).trim()===''||Number(value)===0?1:value);
 export function cleanItem(item){
  const name=String(item.name||'').trim().slice(0,120);if(!name)throw new Error('Add an item name.');
  return {name,category:String(item.category||'Other').slice(0,60),quantity:quantity(item.quantity??1),unit:String(item.unit||'each').slice(0,20),notes:String(item.notes||'').slice(0,2000),catalogId:item.catalogId||item.id,locations:item.locations||{}};
@@ -46,7 +47,8 @@ export function reduceCommand(values,command,{reconcile=false}={}){
    const item=next.find(row=>row.collection+'/'+row.id===path);if(item?.type!=='item'||!item.value.active&&command.action!=='purchase')continue;
    const key=item.value.catalogId,id=docId('catalog',key),old=get('groceries',id),base=catalog.find(entry=>entry.id===key),{name,category,quantity,unit,notes}=item.value;
    // Remember the committed shopping values, retaining catalog-only metadata.
-   const value={aliases:[],archived:false,source:'Household',locations:{},...(base?{aliases:base.aliases,archived:base.archived,source:base.source,locations:base.locations}:{}),...old?.value,name,category,quantity,unit,notes:notes||''};
+   const locationChanges=command.action==='write'?command.rows.find(row=>row.id===item.id)?.catalogLocations||{}:{};
+   const value={aliases:[],archived:false,source:'Household',locations:{},...(base?{aliases:base.aliases,archived:base.archived,source:base.source,locations:base.locations}:{}),...old?.value,name,category,quantity,unit,notes:notes||'',locations:{...(old?.value.locations||base?.locations||{}),...locationChanges}};
    put('groceries',id,{type:'catalog',key,rev:touched.has('groceries/'+id)?old.rev:(old?.rev||0)+1,value});
   }
  }
