@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Clear Existing-Shopping Notes
+
+Add-from-list previews now show Already in shopping list beside the ingredient name, separately from quantity. Unknown/new items have no note. Scoped live updates change note visibility without replacing checkboxes or resetting manual/default selections. Existing items still start unchecked; fresh submission checks still prevent duplicate increases unless explicitly enabled. Passed the saved-default workflow with existing/new labels, incoming removal/re-add updates, retained manual choices and no duplicate addition. Phone preview inspected. App88/groceries27/grocery-CSS18/worker68. No schema/rules changes or production writes.
+
 ## Recipe Default Selections
 
 Added per-entry Default to add to the saved-list editor and saved-list table (editable/sortable column, hidden in catalog/shopping scopes). Optional metadata defaults on when absent, with no migration; new entries start on. Quantity/unit edits preserve false. Add previews honor those defaults, keep already-shopping items unchecked, and offer Select all/Deselect all plus individual overrides. One-off selections never rewrite the recipe, and cleanItem strips list-only metadata before grocery writes. Draft Cancel, expected revisions, read-only and offline behavior remain.
