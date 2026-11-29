@@ -20,19 +20,19 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
  const quantities=new Map();
  function forgetQuantity(id){const state=quantities.get(id);clearTimeout(state?.timer);state?.animation?.cancel();quantities.delete(id);}
  function quantityControls(row){
-  let state=quantities.get(row.id);const quantity=row.value.quantity;
-  if(!state){state={quantity};quantities.set(row.id,state);}
-  if(state.quantity!==quantity){
+  let state=quantities.get(row.id);const {quantity,unit}=row.value,compact=quantity===1&&unit==='each';
+  if(!state){state={quantity,unit};quantities.set(row.id,state);}
+  if(state.quantity!==quantity||state.unit!==unit){
    const generation=state.generation=(state.generation||0)+1;
-   clearTimeout(state.timer);state.animation?.cancel();state.linger=quantity===1;
+   clearTimeout(state.timer);state.animation?.cancel();state.linger=compact;
    if(state.linger)state.timer=setTimeout(()=>{
     const node=host.querySelector(`[data-grocery-id="${CSS.escape(row.id)}"] .grocery-quantity`);
     state.animation=node&&motion.animate('reorder',node,[{opacity:1},{opacity:0}],{duration:180});
-    Promise.resolve(state.animation?.finished).catch(()=>{}).then(()=>{if(quantities.get(row.id)!==state||state.generation!==generation||state.quantity!==1)return;state.linger=false;render();});
+    Promise.resolve(state.animation?.finished).catch(()=>{}).then(()=>{if(quantities.get(row.id)!==state||state.generation!==generation||state.quantity!==1||state.unit!=='each')return;state.linger=false;render();});
    },3000);
-   state.quantity=quantity;
+   state.quantity=quantity;state.unit=unit;
   }
-  return quantity!==1||state.linger;
+  return !compact||state.linger;
  }
  const catalog=()=>catalogItems(data.rows),stores=()=>{const map=new Map(initialStores.map(store=>[store.id,store]));for(const row of data.rows.filter(row=>row.type==='store'))map.set(row.key,{id:row.key,...row.value});return [...map.values()].filter(store=>!store.archived);};
  const active=()=>data.rows.filter(row=>row.type==='item'&&row.value.active&&!pending.has(row.id)),purchases=()=>visiblePurchases(data.rows),saved=()=>data.rows.filter(row=>row.type==='list'&&!row.value.archived);

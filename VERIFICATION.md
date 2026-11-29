@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Keep Explicit Units Visible at One
+
+Only quantity 1 with unit each now hides row quantity controls. Explicit units such as 1 lb/bag/dozen stay visible, including on first render and refresh. Quantity/unit changes both invalidate pending fade timers/animations; moving back to one each retains the three-second grace. Passed focused browser tests for measured-unit decrement/refresh, changing units during an each-only fade, and eventual each-only collapse, alongside prior decimals/editor/row checks. App85/groceries24/guide32/worker65. Synthetic data only; no backend/rules changes or production writes.
+
 ## Saved List and Recent Shop Deletion
 
 Added confirmed trash buttons to saved lists (revision-checked archive) and Recent shops (monotonic Pacific-day cutoff record). No purchase/item/catalog mutation for shop deletion; retained snapshots keep Undo safe. New same-day purchases after cutoff reappear, but older paged/offline purchases do not. Deleted shops leave frequency and purchase-driven unit rankings. Both views refresh live and guard read-only, scope, repeated clicks and updates during confirmation/save.
