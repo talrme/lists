@@ -36,6 +36,27 @@ Renaming an aisle updates its displayed name for all assigned items because the 
 
 Groceries has its own drawer actions, settings section and Quick guide. Appearance, animations, sign-in and Save / Share remain global. Open groceries once online to enable its account/household-scoped offline cache. Durable commands upload with Lists open; atomic purchases and command receipts prevent duplicate retries. Stale conflicts remain reviewable under Pending changes. **Website pushes do not publish the new database rules**; see FIREBASE_SETUP before first live use.
 
+### Prepared Aisle Plans
+
+**Groceries menu -> Stores & aisles -> Import aisle plan** accepts a prepared JSON plan. Select the store (Trader Joe's Emeryville by default), paste, **Preview changes**, then **Apply changes**. Nothing writes during preview. Names match exactly after punctuation/case normalization or through known aliases; missing or ambiguous items block Apply rather than guessing or creating groceries. The preview shows aisle order, item before/after locations and any removed aisles/affected items. Unmentioned aisles are kept by default. An explicit replacement plan can remove them, leaving unassigned affected items Unmapped, never deleted.
+
+**Share current aisles & shopping items -> Copy current setup** copies store/aisle IDs and current shopping-item names/IDs/locations for a chat-assisted plan. A selectable text fallback is available if clipboard access fails. It does not export notes, quantities or purchase history. Paste the returned plan into Aisle plan. Plans can contain aisles only, item assignments only, or both. Example format:
+
+```json
+{
+  "format": "lists-store-layout",
+  "version": 1,
+  "storeId": "trader-joes-emeryville",
+  "aisleMode": "merge",
+  "aisles": ["Produce", "Cold wall"],
+  "items": [{"item": "Cucumbers", "aisle": "Produce"}]
+}
+```
+
+Use existing `{ "id": "...", "name": "..." }` aisle entries from the export to rename while retaining assignments. Strings reuse a unique existing normalized name, or create an aisle; supplied aisles lead the route, followed by unmentioned aisles in merge mode. `aisleMode: "replace"` explicitly replaces the route. Item `catalogId` disambiguates names; `aisle: null` explicitly unmaps an item. At most 60 resulting aisles and 150 item assignments per plan, under 100,000 characters. Split larger item sets into separate plans. Unknown/deleted aisle references in an export require review rather than being silently cleared.
+
+Apply saves one revision-checked store/catalog command through your signed-in household's usual offline queue; quantities, notes, shopping items, other-store mappings, saved lists and purchases remain unchanged. Repeating an already-applied plan is a no-op. Changed previews require renewed review, and unapplied pasted drafts are guarded on close. “Saved on this device” means queued locally, not confirmed by the server; normal sync/Pending changes shows upload conflicts. No extra Firebase configuration or rules are required.
+
 ## Add and Manage Tasks
 
 Type a name, then tap **Today**, **Week**, or **Later** to add without changing the list you are viewing. Enter adds to the current list. With the field empty, the same three buttons switch lists.

@@ -41,6 +41,17 @@
 .grocery-view-controls .toggle-row{font-size:13px;gap:12px;min-height:44px;line-height:1.45}
 .grocery-view-controls input[type=checkbox]{appearance:auto;width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);background:revert;border-radius:0}
 .grocery-view-controls input[type=checkbox]:before{display:none}
+.aisle-plan-export{margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:12px}
+.aisle-plan-export>summary{font-size:13px;min-height:44px;cursor:pointer;display:list-item;padding-top:12px}
+#grocery-aisle-import textarea{font-family:monospace;font-size:13px;resize:vertical;overflow-wrap:anywhere}
+#grocery-aisle-import [data-plan-results]>h3{font-size:15px;margin:16px 0 8px}
+.aisle-plan-locations{font-size:13px;line-height:1.6;padding-left:24px}
+.aisle-plan-warning{font-size:13px;line-height:1.6;color:var(--ink);border-left:3px solid var(--accent);padding-left:12px}
+.aisle-plan-table{overflow:auto;max-height:360px;min-width:0}
+.aisle-plan-table table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.aisle-plan-table th,.aisle-plan-table td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-weight:400;vertical-align:top}
+.aisle-plan-table thead th{position:sticky;top:0;background:var(--surface);font-weight:600}
+#grocery-aisle-import [data-plan-results] .inline-error{padding-left:20px;line-height:1.6}
 #dialog[open]:has(.grocery-catalog-table){width:calc(100% - 24px);max-width:1400px;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:0}
 #dialog:has(.grocery-catalog-table)>.modal-header{padding:8px 16px;margin:0;flex-shrink:0}
 #dialog:has(.grocery-catalog-table)>#dialog-body{flex:1;min-height:0;padding:0;overflow:hidden}

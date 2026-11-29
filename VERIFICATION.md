@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Reviewed Store Aisle Plans
+
+Added Stores & aisles -> Import aisle plan with current-shopping/setup copy, strict paste validation, read-only preview, before/after item locations and explicit aisle-removal warnings. Merge retains unmentioned aisles; explicit replace shows affected loaded assignments. Exact normalized names/aliases or catalog IDs only; unresolved references block the entire plan. Store/catalog revision guards and one ordinary grocery command preserve quantities/notes/other stores/shopping items/templates/history. Repeated plans no-op; changed previews require renewed review. Loading/read-only/draft/close/pending/failure/scope-reset guards tested. No new schema, rules, queries or backend bypass.
+
+Passed all 105 pure tests (including six plan tests) and synthetic importer checks across 60 layouts, including no preview writes, stable-ID rename, removals, field preservation, clipboard fallback, stale preview, repeat no-op, recovery and guarded dismissal. Actual SDK/demo-emulator suite verified cross-household-member sync and one atomic 150-item plan plus store. Its first large-plan assertion read cached query state too early; the corrected check waits for server-backed results. Existing 80-layout grocery workflow, 60-layout View Options, aisle-change, offline-shell and guarded-update suites passed. Phone preview screenshot inspected. App79/groceries18/grocery-CSS12/guide27/worker59. No production writes or physical-device verification.
+
 ## Grocery Row Quantities
 
 Removed the singleton package button. Item-name and displayed-quantity taps open the normal item editor; non-one quantities retain inline steppers. Returning to one starts a three-second grace period followed by a motion-policy-aware fade. Re-increase cancels collapse; stale animation callbacks are generation-guarded, and row removal/workspace reset cancel timers. Existing catalog defaults, decimal editors, purchase/Undo and durable deltas are preserved.
