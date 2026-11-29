@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Aisle Rename and Removal Safety
+
+Verified existing stable-ID renames update aisle names in shopping groups and catalog-table dropdowns without rewriting assigned item/catalog records. Removing an assigned aisle now warns with affected names, including archived catalog entries. Removal stays local until store Save. Save checks again for new loaded assignments and restores the aisle/draft name if that warning is canceled. Unused aisles do not prompt. Grocery items/history are never deleted or rewritten; removed-location items remain Unmapped and can be reassigned. Epoch/read-only and store revision guards remain intact. Quantity-row behavior is unchanged pending the user's earlier clarification.
+
+Passed dedicated synthetic browser checks for stable-ID rename, assigned-name warning, cancel/discard, no extra duplicate warning on Save, safe deletion with unchanged items, unused deletion and late assignment recheck/restore. Existing grocery regressions passed 80 layouts; offline-shell and guarded update tests passed. App76/groceries15/worker56. No backend/schema/rules changes or production writes; browser emulation only. The first test assertion ran before the confirmation close handler completed; waiting for the draft row to detach resolved it.
+
 ## Common Units First
 
 Shopping, catalog and saved-list unit menus now rank loaded purchase-unit frequency, excluding undone purchases. New households fall back to active groceries/catalog overrides and a common-first ordering. Existing unit values and the full option set remain intact; open editors do not reorder during incoming snapshots. No real history was read for development, no history queries added and no item/catalog values migrated.
