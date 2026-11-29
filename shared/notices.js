@@ -21,6 +21,7 @@ export function createNotices({host,write,epoch,readOnly,errorText,motion}){
     try{if(action.run)await action.run();else await write(action.id,action.patch,action.rev);dismiss(entry);if(action.epoch===epoch())show('Undone');}
     catch(error){dismiss(entry);if(action.epoch===epoch())show(errorText(error));}
    };node.append(button);}
+  if(undo?.action){const button=document.createElement('button');button.className='notice-action';button.textContent=undo.action.label;button.title=undo.action.label;button.onclick=async()=>{if(entry.pending||entry.undo?.epoch!==epoch()||readOnly())return;try{await undo.action.run();}catch(error){if(entry.undo?.epoch===epoch())show(errorText(error));}};node.insertBefore(button,node.querySelector('.toast-undo'));}
   let swipe=null;
   node.style.touchAction='pan-y';
   node.addEventListener('pointerdown',event=>{

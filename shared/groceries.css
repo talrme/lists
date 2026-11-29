@@ -26,6 +26,36 @@
 .grocery-view-controls .grocery-grouping>button{display:block;flex:1;min-width:0;width:auto;min-height:40px;padding:6px;font-size:12px;text-align:center;border-radius:3px;color:var(--muted)}
 .grocery-view-controls .grocery-grouping>button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .grocery-view-controls select{width:100%;min-width:0;min-height:44px;padding:8px 28px 8px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.grocery-view-mode{border-left:2px solid var(--accent);padding:0 8px;min-width:0}
+.grocery-view-mode.inactive{border-left-color:var(--line)}
+.grocery-view-mode>button{display:block;text-align:left;min-height:44px;width:100%;font-size:14px;color:var(--accent);font-weight:650;padding:4px}
+.grocery-view-mode.inactive>button{color:var(--muted);font-weight:500}
+.grocery-view-mode fieldset{border:0;min-width:0;margin:0;padding:0 4px}
+.grocery-view-mode fieldset:disabled{opacity:.45}
+.grocery-view-mode .toggle-row{font-size:12px;gap:10px;min-height:40px}
+.grocery-view-mode input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+#dialog[open]:has(.grocery-catalog-table){width:calc(100% - 24px);max-width:1400px;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:0}
+#dialog:has(.grocery-catalog-table)>.modal-header{padding:8px 16px;margin:0;flex-shrink:0}
+#dialog:has(.grocery-catalog-table)>#dialog-body{flex:1;min-height:0;padding:0;overflow:hidden}
+.grocery-catalog-table{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0}
+.catalog-table-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:8px 16px;flex-shrink:0}
+.catalog-table-toolbar>label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 170px;font-size:12px;color:var(--muted)}
+.catalog-table-toolbar input,.catalog-table-toolbar select{width:100%;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit;font-size:14px}
+.catalog-table-toolbar .grocery-grouping>button{min-height:40px;font-size:12px;padding:6px 10px;white-space:nowrap;color:var(--muted)}
+.catalog-table-toolbar .grocery-grouping>[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.catalog-table-status{margin:0 16px 8px;min-height:0;flex-shrink:0}.catalog-table-status:empty{display:none}
+.catalog-table-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:44px}
+.catalog-table-scroll table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px}
+.catalog-table-scroll th,.catalog-table-scroll td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;background:var(--surface);overflow-wrap:anywhere}
+.catalog-table-scroll th{font-weight:550}
+.catalog-table-scroll thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-size:12px;min-height:44px;height:44px}
+.catalog-table-scroll th:first-child{position:sticky;left:0;width:35%;z-index:1;border-right:1px solid var(--line)}
+.catalog-table-scroll thead th:first-child{z-index:3}
+.catalog-table-scroll select{width:100%;min-height:44px;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px;font:inherit;font-size:14px}
+.catalog-cell-error{display:block;color:var(--danger);font-size:12px;margin-top:4px}.catalog-cell-error:empty{display:none}
+.catalog-table-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-shrink:0}
+.catalog-table-footer>button{min-height:40px;color:var(--danger)}
+@media(max-width:600px){.catalog-table-scroll table{min-width:560px}.catalog-table-scroll th:first-child{width:160px}.catalog-table-scroll th,.catalog-table-scroll td{padding:6px 8px}}
 .meal-plan{min-width:0}
 .meal-plan-history{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px;color:var(--muted)}
 .meal-plan-history>button{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:12px;text-align:left}

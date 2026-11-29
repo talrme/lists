@@ -1,6 +1,6 @@
 import {config} from '../config.js?v=lists-95c4f';
 import {dayKey,addDays,taskDraft,schedule,inView,shortDate,taskDay,taskOrder,insertionOrder,creationOrder,assignedTo,unassigned,candidateTasks,dateTiming} from './core.js?v=organizer1';
-import {createGroceries} from './groceries.js?v=11';
+import {createGroceries} from './groceries.js?v=12';
 import {openAsanaReview} from './asana-review.js?v=1';
 import {openAsanaImport} from './asana-import.js?v=1';
 import {isAdministrator} from './households.js?v=sharing2';
@@ -9,8 +9,8 @@ import {esc,avatar,descriptionHtml,fieldsMarkup,bindFields,fieldValues,editorAct
 import {labels as effectLabels,presets as animationPresets,restore as restoreAnimations,createMotion} from './motion.js?v=7';
 import {taskGestures} from './gestures.js?v=10';
 import {completionPress as bindCompletionPress} from './completion-press.js?v=1';
-import {createNotices} from './notices.js?v=3';
-import {guideMarkup} from './guide.js?v=25';
+import {createNotices} from './notices.js?v=4';
+import {guideMarkup} from './guide.js?v=26';
 import {setupUpdates} from './updates.js?v=6';
 import {drawerSwipe,modalViewport} from './mobile-ui.js?v=2';
 import {selectedTask,normalizeSelection} from './visibility.js?v=1';
@@ -364,7 +364,7 @@ async function dailyPick(){
 }
 function onTasks(value){tasks=value;render();if(ready)void dailyPick();}
 function open(title,body,{focusTitle=true}={}){if(composerHome&&body!==$('#composer'))restoreComposer();$('#dialog-title').textContent=title;$('#dialog-body').replaceChildren();if(typeof body==='string')$('#dialog-body').innerHTML=body;else $('#dialog-body').append(body);$('#dialog').classList.remove('settings-modal','search-modal');icons();if(!$('#dialog').open){$('#dialog').showModal();motion.dialog($('#dialog'));}$('#dialog').scrollTop=0;if(typeof body!=='string'&&body.querySelector('.task-editor-heading')){if(focusTitle)body.elements.title.focus({preventScroll:true});else {phoneModal.hideKeyboard();body.querySelector('.editor-top-actions button')?.focus({preventScroll:true});}}}
-function close(){$('#days-shown')?.commitSelection?.();restoreComposer();$('#dialog').close();$('#dialog-body').replaceChildren();}
+function close(){if($('#dialog-body').firstElementChild?._beforeClose?.()===false)return;$('#days-shown')?.commitSelection?.();restoreComposer();$('#dialog').close();$('#dialog-body').replaceChildren();}
 $('#dialog').addEventListener('cancel',event=>{event.preventDefault();if(!phoneModal.dismissKeyboard())close();});
 $('#dialog').addEventListener('close',()=>{if(!$('#dialog').open){restoreComposer();$('#dialog-body').replaceChildren();queueMicrotask(resumeToday);}});
 for(const dialog of document.querySelectorAll('dialog')){
