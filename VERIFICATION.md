@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Drag Store Aisles
+
+Added Lucide dotted drag handles using the existing vendored Sortable. Mouse starts without a hold; touch uses 150ms. Handles alone initiate reordering; inputs retain editing and the rest of the modal scrolls normally. Drag captures unsaved names and reorders stable aisle IDs in the local draft. Save uses the ordinary store revision guard; Cancel discards. Existing keyboard up/down controls remain. Sortable disposal on close/reopen/workspace reset is idempotent, with read-only/context/saving guards and reduced-motion-aware animation. No catalog mappings or grocery items are rewritten.
+
+Passed real mouse and CDP touch drag tests for ordering, draft-name preservation, no writes before Save, Cancel/Save/refresh, keyboard fallback, cleanup and 320/390/1280px layouts. Existing aisle rename/removal, grocery workflow (80 layouts), offline-shell and guarded-update suites passed. Phone screenshot inspected. App82/groceries21/grocery-CSS13/guide29/worker62. Synthetic browser testing, not physical-device verification; no backend/rules changes or production writes.
+
 ## Default Category Aisle Labels
 
 Category view now shows known store aisle labels by default when no choice is saved. Explicit false remains respected; no preference migration or grocery writes. Shared modal/menu/Settings controls and store-picker availability use the same default. Passed View Options (60 layouts, fresh checked state and explicit-off refresh persistence), aisle/table workflow, grocery workflow (80 layouts), offline shell and guarded-update tests. App81/groceries20/worker61. Synthetic browser testing only; no production writes.

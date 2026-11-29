@@ -1,0 +1,19 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),ui=require('./ui.cjs');
+const BASE=process.env.LISTS_TEST_URL||'http://127.0.0.1:5195/lists/';
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+ try{for(const touch of [false,true]){
+  const context=await browser.newContext({viewport:{width:touch?390:1280,height:900},hasTouch:touch,serviceWorkers:'block',reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));await ui.mockBackend(page,BASE);await page.goto(BASE);await page.locator('#workspace').waitFor();await page.locator('[data-category=grocery]').click();
+  const edit=async()=>{await ui.groceryAction(page,'stores');await page.locator('[data-edit-store=trader-joes-emeryville]').click();};
+  const ids=()=>page.locator('#store-location-rows>.store-location').evaluateAll(rows=>rows.map(row=>row.dataset.locationId));
+  async function drag(){
+   const handles=page.locator('[data-location-drag]'),a=await handles.nth(0).boundingBox(),b=await handles.nth(2).boundingBox(),x=a.x+a.width/2,start=a.y+a.height/2,end=b.y+b.height*.85;
+   if(touch){const cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});await page.waitForTimeout(190);for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start+(end-start)*i/12}]});await page.waitForTimeout(25);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+   else{await page.mouse.move(x,start);await page.mouse.down();await page.mouse.move(x,start+7);await page.waitForTimeout(50);await page.mouse.move(x,end,{steps:16});await page.mouse.up();}
+   await page.waitForTimeout(80);
+  }
+  await edit();const original=await ids();assert.equal(original[0],'area-produce');await page.locator('[data-location-index="0"]').fill('Fresh produce');await drag();const moved=await ids();assert.notDeepEqual(moved,original,'Real '+(touch?'touch':'mouse')+' drag changes the draft');assert(moved.indexOf(original[0])>0);assert.equal(await page.locator('[data-location-id=area-produce] input').inputValue(),'Fresh produce');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lists-test-groceries')||'[]').filter(row=>row.type==='store').length),0,'Dragging does not save');await page.locator('#dialog').screenshot({path:`/private/tmp/lists-aisle-drag-${touch?'phone':'desktop'}.png`});await page.locator('.grocery-form [data-close]').click();
+  await edit();assert.deepEqual(await ids(),original,'Close discards draft ordering and names');await drag();const saved=await ids();await page.locator('.grocery-form-top [type=submit]').click();await page.locator('#dialog').waitFor({state:'hidden'});await edit();assert.deepEqual(await ids(),saved);await page.locator('[data-location-up]').nth(1).focus();await page.keyboard.press('Enter');const viaKeyboard=await ids();assert.equal(viaKeyboard[0],saved[1]);await page.locator('.grocery-form [data-close]').click();
+  await page.reload();await page.locator('#workspace').waitFor();await edit();assert.deepEqual(await ids(),saved,'Saved aisle IDs/order survive refresh');assert.equal(await page.locator('.store-aisle-float').count(),0);for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert(await page.locator('#dialog').evaluate(node=>node.scrollWidth<=node.clientWidth+1));}await page.locator('.grocery-form [data-close]').click();assert.deepEqual(errors,[]);await context.close();
+ }console.log('PASS real mouse/touch aisle drag, draft names/stable IDs, Cancel/Save/refresh, keyboard arrows, cleanup and narrow layouts; synthetic data only.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
