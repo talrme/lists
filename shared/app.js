@@ -1,6 +1,6 @@
 import {config} from '../config.js?v=lists-95c4f';
 import {dayKey,addDays,taskDraft,schedule,inView,shortDate,taskDay,taskOrder,insertionOrder,creationOrder,assignedTo,unassigned,candidateTasks,dateTiming} from './core.js?v=organizer1';
-import {createGroceries} from './groceries.js?v=37';
+import {createGroceries} from './groceries.js?v=38';
 import {openAsanaReview} from './asana-review.js?v=1';
 import {openAsanaImport} from './asana-import.js?v=1';
 import {isAdministrator} from './households.js?v=sharing2';
@@ -10,11 +10,11 @@ import {labels as effectLabels,presets as animationPresets,restore as restoreAni
 import {taskGestures} from './gestures.js?v=10';
 import {completionPress as bindCompletionPress} from './completion-press.js?v=1';
 import {createNotices} from './notices.js?v=4';
-import {guideMarkup} from './guide.js?v=38';
+import {guideMarkup} from './guide.js?v=39';
 import {setupUpdates} from './updates.js?v=6';
 import {drawerSwipe,modalViewport} from './mobile-ui.js?v=2';
 import {selectedTask,normalizeSelection} from './visibility.js?v=1';
-import {dayWheel,bindDayWheel} from './day-wheel.js?v=1';
+import {dayWheel,bindDayWheel} from './day-wheel.js?v=2';
 import {searchTasks} from './search.js?v=1';
 import {dayGroups,desktopDayGroups,groupDay} from './day-groups.js?v=2';
 import {desktopSearch} from './desktop-search.js?v=1';
@@ -24,7 +24,7 @@ import {todayOrder,savedTodayOrder,mergeTodayOrder} from './today-order.js?v=2';
 import {completedOn,completedOrder,createCompletedToday} from './completed-today.js?v=3';
 import {activityControls,activityInPeriod,activityOrder,activityStamp} from './activity-history.js?v=1';
 import {sectionDraft,createSectionAdd} from './section-add.js?v=1';
-import {accountDefaults,taskTags,matchingTags,tagName,tagKey,canonicalTag,bucket} from './organizer.js?v=3';
+import {accountDefaults,taskTags,matchingTags,tagName,tagKey,canonicalTag,bucket} from './organizer.js?v=4';
 import {bindTagField} from './tag-field.js?v=2';
 import {PLAYGROUND_ID,isPlayground} from './playground.js?v=1';
 
@@ -95,6 +95,10 @@ async function saveAccountPreferences(patch){
 }
 function applyAccountSettings(settings){
  accountSettings={...accountDefaults,...settings};prefs.style=accountSettings.style;prefs.palette=accountSettings.palette;
+ const extendedChanged=prefs.extendedDays!==accountSettings.extendedDays;prefs.extendedDays=accountSettings.extendedDays;if(extendedChanged&&prefs.daysShown>1)prefs.daysShown=Math.max(boardVisible()?2:1,prefs.extendedDays);
+ prefs.completedTodayVisibility={...prefs.completedTodayVisibility,[user?.uid]:accountSettings.completedToday};
+ prefs.desktopColumnOrder={...prefs.desktopColumnOrder,[user?.uid]:normalizeColumnOrder(accountSettings.desktopColumnOrder)};
+ prefs.lists||={};for(const id of Object.keys(names))prefs.lists[id]={...prefs.lists[id],editor:accountSettings.editorModes?.[id]||'modal'};
  if(user&&!preview){try{localStorage.setItem('lists-account-settings-'+user.uid,JSON.stringify(accountSettings));}catch{}}
  for(const [id,audiences] of Object.entries(accountSettings.audiences||{})){prefs.lists[id]={...prefs.lists[id],audiences:{...prefs.lists[id]?.audiences,[user?.uid]:audiences}};}
  if(!accountSettings.showSomeday&&view==='someday'&&!revealedTask&&!$('#new-title').value.trim()&&!composerHome&&!inlineEditor){view='today';composerFields.setTiming('asap');}appearance();
@@ -104,18 +108,23 @@ function applyAccountSettings(settings){
  document.querySelectorAll('[data-style]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.style)===prefs.style)));
  document.querySelectorAll('[data-palette]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.palette===prefs.palette)));
  if($('#show-someday'))$('#show-someday').checked=accountSettings.showSomeday;
+ if($('#show-completed-today'))$('#show-completed-today').checked=showCompletedToday();
+ $('#days-shown')?.receiveSelection?.(prefs.extendedDays);
+ document.querySelectorAll('[data-editor-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.editorMode===listPrefs().editor)));
+ document.querySelector('.editor-mode .choice-track')?.style.setProperty('--choice',listPrefs().editor==='modal'?1:0);
+ $('#desktop-column-order')?._receiveOrder?.();
 }
 function attachTags(form,task={}){if(form._tagField&&form._tagUid===user?.uid)return;form.querySelector('.tag-field')?.remove();form._tagUid=user?.uid;form._tagField=bindTagField(form,{task,uid:user?.uid,getTags:()=>tags,saveTag:(id,patch)=>store.saveTag(id,patch)});}
 const pendingCompletions=new Map();
 function displayTasks(){return !pendingCompletions.size?tasks:tasks.map(task=>pendingCompletions.has(task.id)?{...task,...pendingCompletions.get(task.id)}:task);}
 function showCompletedToday(){return prefs.completedTodayVisibility?.[user?.uid]!==false;}
-function toggleCompletedToday(){if(!user)return;prefs.completedTodayVisibility={...prefs.completedTodayVisibility,[user.uid]:!showCompletedToday()};persist();render();if($('#show-completed-today'))$('#show-completed-today').checked=showCompletedToday();}
+function toggleCompletedToday(){if(!user)return;void saveAccountPreferences({completedToday:!showCompletedToday()});}
 const dayControls=document.createElement('div');
 function listPrefs(){return {editor:'modal',...(prefs.lists?.[category]||{})};}
 function selection(){return normalizeSelection(listPrefs().audiences?.[user?.uid]||{private:true,[user?.uid]:true},profiles);}
 function persist(){try{localStorage.setItem(preferenceKey,JSON.stringify(prefs));}catch{notify('Settings could not be saved on this device.');}}
 function appearance(){if(!styles.some(([id])=>id===Number(prefs.style)))prefs.style=1;document.body.dataset.design=String(prefs.style);document.body.dataset.completionSide=completionSide();document.body.dataset.completionTarget=phoneMedia.matches||completionSide()==='right'?'wide':'standard';document.documentElement.dataset.palette=prefs.palette;document.documentElement.dataset.motion=Object.values(prefs.animations).some(Boolean)?'custom':'off';motion.sync();}
-function saveListPrefs(patch){prefs.lists||={};prefs.lists[category]={...listPrefs(),...patch};persist();if(patch.audiences&&user&&!preview)void saveAccountPreferences({audiences:{...accountSettings.audiences,[category]:patch.audiences[user.uid]}});}
+function saveListPrefs(patch){prefs.lists||={};prefs.lists[category]={...listPrefs(),...patch};persist();if(patch.audiences&&user&&!preview)void saveAccountPreferences({audiences:{...accountSettings.audiences,[category]:patch.audiences[user.uid]}});if(patch.editor&&user&&!preview)void saveAccountPreferences({editorModes:{...accountSettings.editorModes,[category]:patch.editor}});}
 prefs.extendedDays=Math.max(1,Math.min(10,Number.parseInt(prefs.extendedDays)||5));
 appearance();
 
@@ -160,7 +169,7 @@ function taskHeading(form){
 dayControls.className='day-controls';dayControls.innerHTML=`<button type="button" data-days="more" aria-expanded="false" aria-controls="task-list">${icon('calendar-range')}<span id="expand-days-label">Show 5 days</span>${icon('chevron-down')}</button><button type="button" data-days="today" aria-expanded="true" aria-controls="task-list" hidden>${icon('calendar-check')}<span>Show today only</span>${icon('chevron-up')}</button>`;$('#empty-state').after(dayControls);
 const notices=createNotices({host:$('#toast'),write:(...args)=>store.write(...args),epoch:()=>spaceEpoch,readOnly:()=>!!preview,errorText,motion});
 const groceryHost=document.createElement('section');groceryHost.id='grocery-workspace';groceryHost.hidden=true;$('#workspace').append(groceryHost);
-grocery=createGroceries({host:groceryHost,getStore:()=>store,open,close,confirmAction,notify,motion,readOnly:()=>!!preview,context:()=>spaceEpoch,getPrefs:()=>prefs,persist,onViewChange:rememberNavigation});
+grocery=createGroceries({host:groceryHost,getStore:()=>store,open,close,confirmAction,notify,motion,readOnly:()=>!!preview,context:()=>spaceEpoch,onViewChange:rememberNavigation});
 $('#navigation-drawer nav').prepend(grocery.menu);
 document.addEventListener('error',event=>{const image=event.target;if(image.tagName==='IMG'&&image.closest('.avatar')){image.hidden=true;image.nextElementSibling?.removeAttribute('hidden');}},true);
 function notify(message,undo=null){
@@ -607,7 +616,7 @@ function bindViews(){
 }
 function householdPicker(){return `<label class="field">Household<select id="household-select"><option value="" disabled ${households.some(h=>h.id===currentSpace.id)?'':'selected'}>Choose household</option>${households.map(h=>`<option value="${esc(h.id)}" ${h.id===currentSpace.id?'selected':''}>${esc(h.title||h.id)}</option>`).join('')}</select></label>`;}
 function bindDaysSetting(){
- if($('#days-shown'))bindDayWheel($('#days-shown'),prefs.extendedDays,value=>{prefs.extendedDays=value;if(prefs.daysShown>1)prefs.daysShown=Math.max(boardVisible()?2:1,value);persist();render();});
+ if($('#days-shown'))bindDayWheel($('#days-shown'),prefs.extendedDays,value=>{void saveAccountPreferences({extendedDays:value});if(prefs.daysShown>1)prefs.daysShown=Math.max(boardVisible()?2:1,value);persist();render();});
 }
 function resetWorkspace(){completedHistory.reset();completedHistory.node.hidden=true;navigationScope='';navigationValue='';preferencesReady=false;baselineSaving='';baselineAttempt='';sectionAdd.reset();completedToday.reset();clearTimeout(columnTimer);$('#task-list').classList.remove('column-transition');$('#empty-state').after(dayControls);revealedTask=null;highlightedTask=null;clearTimeout(highlightTimer);desktopFinder.reset();desktopFinder.setVisible(false);grocery?.reset();grocery?.show(false);completionPress?.cancel();tags=[];pendingCompletions.clear();notices.clear();inlineEditor?.form.remove();inlineEditor=null;ready=false;picks=[];dailyState=null;renderedLayout='';picking=false;pickedDay='';spaceEpoch++;tasks=[];members={};profiles={};category='todo';view='today';pendingCreation=null;$('#new-title').value='';composerFields.reset();$('#task-list').replaceChildren();updateNavigation();}
 function switchHousehold(id){if(!id||!store?.selectSpace)return;close();const url=new URL(location.href);url.searchParams.set('household',id);history.replaceState(null,'',url);store.selectSpace(id);}
@@ -695,9 +704,9 @@ function bindColumnOrder(){
   const button=event.target.closest('button');if(!button)return;let order=columnOrder(),lane=button.dataset.orderColumn;
   if(button.classList.contains('column-order-reset'))order=normalizeColumnOrder();
   else if(lane){const from=order.indexOf(lane),to=from+Number(button.dataset.orderStep);if(to<0||to>=order.length)return;[order[from],order[to]]=[order[to],order[from]];}else return;
-  prefs.desktopColumnOrder={...prefs.desktopColumnOrder,[user.uid]:order};persist();render();paint();
+  void saveAccountPreferences({desktopColumnOrder:order});paint();
   if(lane){const row=panel.querySelector(`[data-column-order-row="${lane}"]`),next=row.querySelector(`[data-order-step="${button.dataset.orderStep}"]:not(:disabled)`);(next||row).focus({preventScroll:true});panel.querySelector('[role=status]').textContent=laneLabels[lane]+' is column '+(order.indexOf(lane)+1)+' of '+order.length;}
- });paint();
+ });panel._receiveOrder=()=>{if(!panel.contains(document.activeElement))paint();};paint();
 }
 function addSettingHelp(){
  bindColumnOrder();
@@ -788,9 +797,9 @@ async function start(){
   if(!config.firebase){gate('Google sign-in is not connected yet.',`<a class="text-link" href="FIREBASE_SETUP.md">Firebase setup instructions</a>`);return;}
   gate('Connecting securely…');
   try{
-    const {connectFirebase}=await import('./firebase.js?v=grocery4');
+    const {connectFirebase}=await import('./firebase.js?v=grocery5');
     store=await connectFirebase(config,{
-      tasks:onTasks,status,sync:syncStatus,daily:receiveDaily,groceries(value){grocery?.receive(value);},organizer(value){preferencesReady=value.preferencesReady!==false;tags=value.tags;applyAccountSettings(value.settings);},
+      tasks:onTasks,status,sync:syncStatus,daily:receiveDaily,groceries(value){grocery?.receive(value);},organizer(value){preferencesReady=value.preferencesReady!==false;tags=value.tags;applyAccountSettings(value.settings);grocery?.receivePreferences(value.grocerySettings,value.groceryPreferencesReady===true);},
       refreshDaily(){pickedDay='';if(ready)void dailyPick();},
       preview(profile){preview=profile;user=profile||signedInAccount;document.documentElement.toggleAttribute('data-preview',!!profile);$('#preview-banner').hidden=!profile;$('#preview-name').textContent=profile?'Viewing as '+profile.name:'';close();},
       account(account){$('#playground-banner').hidden=true;lastRealSpace='';close();$('#confirmation').close();signedInAccount=account;preview=null;user=account;accountSettings={...accountDefaults};if(account){try{accountSettings={...accountDefaults,...JSON.parse(localStorage.getItem('lists-account-settings-'+account.uid)||'{}')};}catch{}}applyAccountSettings(accountSettings);updateNavigation();resetWorkspace();households=[];if(account){updatePeople();accessGate('Checking household access…');}else gate('Personal lists stay hidden from other household members. Tal, the administrator, can view all users’ tasks.',`<button class="primary" id="google-login">${icon('log-in')} Continue with Google</button>`);$('#google-login')?.addEventListener('click',async()=>{try{await store.login();}catch(error){notify(errorText(error));}});},

@@ -133,6 +133,19 @@
 @media(max-width:700px){.catalog-table-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;padding:10px 12px}.catalog-table-toolbar>label:first-child{grid-row:1;grid-column:1}.catalog-table-toolbar>.catalog-table-search{grid-row:2;grid-column:1/3}.catalog-table-toolbar>label:nth-child(3){grid-row:1;grid-column:2/4}.catalog-table-toolbar>[data-table-list]{grid-row:2;grid-column:3;width:44px}.catalog-table-add{padding-left:12px;padding-right:12px}}
 .grocery-table-shortcut{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:16px auto;color:var(--muted)}
 .grocery-table-shortcut svg{width:17px;height:17px}
+.saved-list-sort{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:12px 0;font-size:12px;color:var(--muted)}
+.saved-list-sort select{min-height:44px;max-width:190px;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;font:inherit}
+.grocery-saved-manager .grocery-saved-list{gap:3px}
+.grocery-saved-manager .grocery-saved-list>[data-use-list]{text-align:left;flex:1;min-width:0;padding:12px 0;overflow-wrap:anywhere}
+.grocery-saved-manager .grocery-saved-list>.icon-button{flex:0 0 32px;width:32px;min-width:32px;min-height:44px;padding:4px}
+.grocery-saved-manager .grocery-saved-list>button:first-child{flex:0 0 32px;text-align:center;padding:4px}
+.grocery-saved-manager .saved-list-star[aria-pressed=true]{color:var(--accent)}
+.saved-list-star[aria-pressed=true] svg{fill:currentColor}
+.grocery-saved-list svg{width:17px;height:17px}
+.saved-list-move{display:grid;flex:0 0 26px}
+.saved-list-move button{display:grid;place-items:center;width:26px;min-height:26px;padding:0;color:var(--muted)}
+.saved-list-grip{cursor:grab;touch-action:none}
+.saved-list-float{background:var(--surface);box-shadow:0 4px 12px #0002}
 .catalog-table-toolbar .grocery-grouping>button{min-height:40px;font-size:12px;padding:6px 10px;white-space:nowrap;color:var(--muted)}
 .catalog-table-toolbar .grocery-grouping>[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .catalog-table-status{margin:0 16px 8px;min-height:0;flex-shrink:0}.catalog-table-status:empty{display:none}

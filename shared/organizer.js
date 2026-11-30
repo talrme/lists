@@ -1,4 +1,5 @@
-export const accountDefaults={style:1,palette:'original',showSomeday:false,audiences:{}};
+import {groceryPreferenceId} from './grocery-list-preferences.js?v=1';
+export const accountDefaults={style:1,palette:'original',showSomeday:false,audiences:{},extendedDays:5,completedToday:true,desktopColumnOrder:[],editorModes:{}};
 export const tagName=value=>String(value||'').trim().replace(/\s+/g,' ').normalize('NFC');
 export const tagKey=value=>tagName(value).toLocaleLowerCase('en-US');
 export function canonicalTag(id,tags){
@@ -12,11 +13,12 @@ export function bucket(task,day,dateTiming){return task.someday?'someday':({asap
 
 // Metadata has its own durable queue; it never participates in task projection.
 export function organizerStore({sdk,db,device,events}){
-  let uid=null,space=null,environment=null,preview=false,version=0,records=new Map(),unsub=[],flushing=false,retry=null,metadataError='',preferencesReady=false;
+  let uid=null,space=null,environment=null,preview=false,version=0,records=new Map(),unsub=[],flushing=false,retry=null,metadataError='',preferencesReady=false,groceryPreferencesReady=false;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('lists-organizer'):null;
   const prefKey=()=>JSON.stringify([uid,'preferences']),tagCacheKey=()=>JSON.stringify([uid,space,environment,'tags']);
-  const keyFor=kind=>kind==='preferences'?prefKey():tagCacheKey();
-  const refFor=(kind,id)=>kind==='preferences'?sdk.doc(db,'listUsers',uid,'preferences','main'):sdk.doc(db,'listSpaces',space,'environments',environment,'tags',id);
+  const groceryKey=()=>JSON.stringify([uid,space,environment,'grocery-preferences']);
+  const keyFor=kind=>kind==='preferences'?prefKey():kind==='groceryPreferences'?groceryKey():tagCacheKey();
+  const refFor=(kind,id)=>kind==='preferences'||kind==='groceryPreferences'?sdk.doc(db,'listUsers',uid,'preferences',kind==='preferences'?'main':groceryPreferenceId(space,environment)):sdk.doc(db,'listSpaces',space,'environments',environment,'tags',id);
   function values(record){
     const value={...(record?.values||{})};
     for(const op of record?.operations||[]){
@@ -28,23 +30,25 @@ export function organizerStore({sdk,db,device,events}){
   }
   function emit(){
     if(!uid)return;
-    events.change({settings:{...accountDefaults,...values(records.get(prefKey())).main},tags:Object.entries(values(records.get(tagCacheKey()))).map(([id,data])=>({id,...data})),preferencesReady});
+    events.change({settings:{...accountDefaults,...values(records.get(prefKey())).main},grocerySettings:values(records.get(groceryKey())).main||null,groceryPreferencesReady,tags:Object.entries(values(records.get(tagCacheKey()))).map(([id,data])=>({id,...data})),preferencesReady});
     events.status({pending:[...records.values()].reduce((sum,r)=>sum+(r.operations?.length||0),0),syncing:flushing,error:metadataError});
   }
   async function bind(account,household,env,readOnly=false){
-    version++;const run=version;unsub.forEach(stop=>stop());unsub=[];clearTimeout(retry);records=new Map();uid=account?.uid;space=household;environment=env;preview=readOnly;metadataError='';preferencesReady=false;
+    version++;const run=version;unsub.forEach(stop=>stop());unsub=[];clearTimeout(retry);records=new Map();uid=account?.uid;space=household;environment=env;preview=readOnly;metadataError='';preferencesReady=false;groceryPreferencesReady=false;
     if(!uid){events.status({pending:0,syncing:false,error:''});return;}
-    const keys=[prefKey(),tagCacheKey()];
-    if(device&&!preview){for(const key of keys){const saved=await device.read(key);if(run!==version)return;if(saved)records.set(key,saved);}preferencesReady=!navigator.onLine;emit();}
+    const keys=[prefKey(),groceryKey(),tagCacheKey()];
+    if(device&&!preview){for(const key of keys){const saved=await device.read(key);if(run!==version)return;if(saved)records.set(key,saved);}preferencesReady=!navigator.onLine;groceryPreferencesReady=!navigator.onLine;emit();}
     else emit();
-    const receive=query=>sdk.onSnapshot(query,{includeMetadataChanges:true},snapshot=>{
-      if(run!==version)return;const key=prefKey(),data=snapshot.exists()?{main:snapshot.data()}:{};
-      records.set(key,{...(records.get(key)||{key,operations:[]}),values:data});preferencesReady||=!snapshot.metadata.fromCache||!navigator.onLine;
+    const receive=kind=>sdk.onSnapshot(refFor(kind,'main'),{includeMetadataChanges:true},snapshot=>{
+      if(run!==version)return;const key=keyFor(kind),data=snapshot.exists()?{main:snapshot.data()}:{};
+      // A cold SDK memory cache must not erase the durable account snapshot.
+      if(!snapshot.exists()&&snapshot.metadata.fromCache&&records.get(key)?.values?.main)return;
+      records.set(key,{...(records.get(key)||{key,operations:[]}),values:data});if(kind==='preferences')preferencesReady||=!snapshot.metadata.fromCache||!navigator.onLine;else groceryPreferencesReady||=!snapshot.metadata.fromCache||!navigator.onLine;
       emit();if(device&&!preview)void device.change(key,old=>({...old,values:data})).catch(error=>events.error(error));
       void flush();
     },error=>{if(run===version){metadataError='Account settings or tags could not sync. Publish the latest Firebase rules, then reopen Lists.';emit();}});
     const tagParts={shared:{},private:{}};
-    unsub.push(receive(refFor('preferences','main')));
+    unsub.push(receive('preferences'),receive('groceryPreferences'));
     const collection=sdk.collection(db,'listSpaces',space,'environments',environment,'tags');
     for(const [scope,query] of [['shared',sdk.query(collection,sdk.where('visibility','==','shared'))],['private',sdk.query(collection,sdk.where('visibility','==','private'),sdk.where('ownerUid','==',uid))]]){
       // Keep query objects untouched: Firebase query implementations may be frozen.
@@ -58,6 +62,7 @@ export function organizerStore({sdk,db,device,events}){
   }
   async function write(kind,id,patch,{dailyBaseline=false}={}){
     if(preview||!uid)throw new Error('Exit read-only preview before changing settings or tags.');
+    if(kind==='groceryPreferences'){if(!groceryPreferencesReady)throw Error('Wait for your grocery preferences to finish loading.');patch={...patch,space,environment};}
     const run=version,key=keyFor(kind),operation={id:crypto.randomUUID(),kind,items:[{id,patch}],at:Date.now(),...(dailyBaseline&&kind==='preferences'&&patch.todayOrder?{dailyBaseline:true}:{})};
     if(!device)throw new Error('Device storage is required to safely save settings and tags.');
     const record=await device.change(key,old=>({...old,operations:[...(old.operations||[]),operation]}));
@@ -65,7 +70,7 @@ export function organizerStore({sdk,db,device,events}){
   }
   async function flush(){
     if(flushing||preview||!uid||!navigator.onLine||!device)return;
-    const run=version,keys=[prefKey(),tagCacheKey()],account=uid,household=space,env=environment;
+    const run=version,keys=[prefKey(),groceryKey(),tagCacheKey()],account=uid,household=space,env=environment;
     const work=async()=>{
       if(flushing||run!==version)return;flushing=true;emit();
       try{
@@ -74,7 +79,7 @@ export function organizerStore({sdk,db,device,events}){
             const saved=await device.read(key),operation=saved?.operations?.[0];if(run!==version||preview)return;
             // Cross-tab notifications can retain a stale pending projection after replay.
             if(!operation){records.set(key,saved||{...records.get(key),key,operations:[]});break;}
-            const {id,patch}=operation.items[0],ref=operation.kind==='preferences'?sdk.doc(db,'listUsers',account,'preferences','main'):sdk.doc(db,'listSpaces',household,'environments',env,'tags',id);
+            const {id,patch}=operation.items[0],ref=operation.kind==='preferences'||operation.kind==='groceryPreferences'?sdk.doc(db,'listUsers',account,'preferences',operation.kind==='preferences'?'main':groceryPreferenceId(household,env)):sdk.doc(db,'listSpaces',household,'environments',env,'tags',id);
             let applied=patch;
             if(operation.dailyBaseline){
               // An automatic morning snapshot must never replace an already arranged day.
@@ -93,8 +98,8 @@ export function organizerStore({sdk,db,device,events}){
     };
     if(navigator.locks)await navigator.locks.request('lists-organizer:'+account,()=>work());else await work();
   }
-  channel?.addEventListener('message',async event=>{if(preview||![prefKey(),tagCacheKey()].includes(event.data))return;const run=version,record=await device?.read(event.data);if(run===version&&record){records.set(event.data,record);emit();void flush();}});
+  channel?.addEventListener('message',async event=>{if(preview||![prefKey(),groceryKey(),tagCacheKey()].includes(event.data))return;const run=version,record=await device?.read(event.data);if(run===version&&record){records.set(event.data,record);emit();void flush();}});
   window.addEventListener('online',()=>void flush());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void flush();});
-  return {bind,write,flush,async refresh(){const run=version;metadataError='';for(const key of [prefKey(),tagCacheKey()]){const record=await device?.read(key);if(run!==version)return;if(record)records.set(key,record);channel?.postMessage(key);}emit();void flush();},stop(){version++;unsub.forEach(stop=>stop());unsub=[];uid=null;records.clear();clearTimeout(retry);events.status({pending:0,syncing:false,error:''});}};
+  return {bind,write,flush,async refresh(){const run=version;metadataError='';for(const key of [prefKey(),groceryKey(),tagCacheKey()]){const record=await device?.read(key);if(run!==version)return;if(record)records.set(key,record);channel?.postMessage(key);}emit();void flush();},stop(){version++;unsub.forEach(stop=>stop());unsub=[];uid=null;records.clear();clearTimeout(retry);events.status({pending:0,syncing:false,error:''});}};
 }

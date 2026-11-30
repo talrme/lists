@@ -13,6 +13,7 @@ export function bindDayWheel(root,value,onChange){
  }
  root.scrollTop=(value-1)*36;
  root.commitSelection=()=>{clearTimeout(timer);choose(Math.round(root.scrollTop/36)+1);};
+ root.receiveSelection=next=>{if(root.matches(':focus-within'))return;clearTimeout(timer);selected=next;root.querySelectorAll('[data-day-count]').forEach(option=>option.setAttribute('aria-selected',String(Number(option.dataset.dayCount)===next)));root.setAttribute('aria-activedescendant','days-option-'+next);root.scrollTop=(next-1)*36;};
  root.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>choose(Math.round(root.scrollTop/36)+1),100);},{passive:true});
  root.addEventListener('click',event=>{const option=event.target.closest('[data-day-count]');if(option)choose(Number(option.dataset.dayCount),{scroll:true});});
  root.addEventListener('keydown',event=>{

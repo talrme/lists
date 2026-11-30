@@ -4,7 +4,7 @@ import {photoUrl} from './task-fields.js?v=organizer1';
 import {PLAYGROUND_ID,isPlayground,playgroundEnvironment,playgroundDraft,playgroundSamples} from './playground.js?v=1';
 import {openDeviceStore,scopeKey,pointerKey,projectTasks,changedFields,mergeResults} from './device-store.js?v=3';
 import {validateReview} from './asana-review-core.js?v=1';
-import {organizerStore} from './organizer.js?v=3';
+import {organizerStore} from './organizer.js?v=4';
 import {groceryStore} from './grocery-store.js?v=4';
 import {importDrafts} from './asana-import-core.js?v=1';
 import {completionPatch} from './completed-today.js?v=1';
@@ -262,7 +262,7 @@ export async function connectFirebase(config,events) {
       if(uid!==user?.uid||version!==spaceVersion||preview)throw new Error('The active account or household changed. Review saved only in its original local workspace.');
     },
     async login(){await authSdk.signInWithPopup(auth,new authSdk.GoogleAuthProvider());},
-    async pendingChanges(){if(!device||!user||preview)return [];return (await device.recordsForUser(user.uid)).flatMap(saved=>(saved.operations||[]).map(operation=>({id:operation.id,household:operation.kind==='preferences'?'Your account':saved.household?.title||JSON.parse(saved.key)[1],title:operation.kind==='preferences'?'Account settings':operation.kind==='tags'?(operation.items[0]?.patch?.name||'Tag change'):operation.items[0]?.patch?.title||saved.tasks?.find(task=>task.id===operation.items[0]?.id)?.title||'Task change',count:operation.items.length})));},
+    async pendingChanges(){if(!device||!user||preview)return [];return (await device.recordsForUser(user.uid)).flatMap(saved=>(saved.operations||[]).map(operation=>({id:operation.id,household:operation.kind==='preferences'?'Your account':saved.household?.title||JSON.parse(saved.key)[1],title:operation.kind==='preferences'?'Account settings':operation.kind==='groceryPreferences'?'Grocery preferences':operation.kind==='tags'?(operation.items[0]?.patch?.name||'Tag change'):operation.items[0]?.patch?.title||saved.tasks?.find(task=>task.id===operation.items[0]?.id)?.title||'Task change',count:operation.items.length})));},
     async discardPending(id){
       requireWritable();if(flushing||groceryState.syncing||metadataState.syncing)throw new Error('Wait for the current sync to finish, then try again.');
       if(!device||!user)return;
@@ -276,6 +276,7 @@ export async function connectFirebase(config,events) {
     groceryCommand:command=>groceries.command(command),
     groceryOlder:()=>groceries.older(),
     savePreferences:(patch,options)=>organizer.write('preferences','main',patch,options),
+    saveGroceryPreferences:patch=>organizer.write('groceryPreferences','main',patch),
     saveTag:(id,patch)=>organizer.write('tags',id,patch),
     async retrySync(){requireWritable();syncError='';syncStatus();if(navigator.onLine)await dbSdk.enableNetwork(db);await organizer.bind(subject(),activeId,activeEnvironment,false);await organizer.refresh();await groceries.retry();await flushQueue();},
     async logout(){if(saving)throw new Error('Wait for the current save to finish before signing out.');if(device&&await device.userPending(user.uid))throw new Error('There are changes saved on this device waiting to sync. Reconnect before signing out.');const uid=user?.uid;stop();await authSdk.signOut(auth);if(device&&uid)await device.clearUser(uid);},
