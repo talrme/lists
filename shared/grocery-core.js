@@ -44,7 +44,8 @@ export function reduceCommand(values,command,{reconcile=false}={}){
    update('groceries',row.id,{value:{...value,quantity:quantity(value.quantity+row.delta)}});
   }else if(row.kind==='patch'){
    if(row.expectedRev!=null&&(old?.rev||0)!==row.expectedRev)throw new Error('This changed on another phone. Reopen it before saving.');
-   update('groceries',row.id,{type:row.type,key:row.key,value:{...value,...row.value}});
+   const patch={...row.value};if(row.type==='list'){if(old){delete patch.createdAt;}else if(Number.isFinite(command.at)&&command.at>=0&&command.at<=8640000000000000)patch.createdAt=command.at;else delete patch.createdAt;}
+   update('groceries',row.id,{type:row.type,key:row.key,value:{...value,...patch}});
   }
  }
  if(command.rememberDefaults&&['write','purchase'].includes(command.action)){

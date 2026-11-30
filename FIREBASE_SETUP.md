@@ -2,7 +2,7 @@
 
 ## Recently Added Saved Lists
 
-The next client needs a small backward-compatible rules update: allow listSort recent in owner-private grocery preferences and optional numeric value.createdAt on household saved lists. Creation time is immutable after creation; legacy lists remain valid without a date and are never backfilled. No new collection or index is needed. Publish the complete current firestore.rules before releasing this client. The previously confirmed personal-preference rules remain in place; this is a separate release gate.
+The owner confirmed publishing the complete rules from rules-only commit 7c8b31c, clearing the Recently added client release gate. This is owner confirmation, not independent production-rules verification. The backward-compatible update allows listSort recent in owner-private grocery preferences and optional numeric value.createdAt on household saved lists. Creation time is immutable after creation; legacy lists remain valid without a date and are never backfilled. No new collection or index is needed. All 212 local demo-emulator rule checks pass; no further publication step is required for this release.
 
 ## Personal Saved-List and View Preferences
 

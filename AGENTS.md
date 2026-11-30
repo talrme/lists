@@ -45,7 +45,7 @@ Read [README.md](README.md), [AI_README.md](AI_README.md), and [FIREBASE_SETUP.m
 
 ## Verification and Publishing
 
-The owner confirmed publication of personal saved-list/view preference rules from `8f936a8`, clearing that client release gate. The earlier shop-deletion rules from `28e6860` were also confirmed on November 29, 2026. These are owner confirmations, not independent verification of production rules.
+The owner confirmed publication of immutable saved-list creation time/recent-sort rules from `7c8b31c`, clearing that client release gate. Personal saved-list/view preference rules from `8f936a8` and shop-deletion rules from `28e6860` were also confirmed on November 29, 2026. These are owner confirmations, not independent verification of production rules.
 
 Use focused tests from AI_README's matrix, with broader production/phone checks for shared UI changes and rules/admin emulator checks for security/sync. Keep the one-minute Quick guide accurate. Bump worker/generator/module versions for shell edits, run build, and verify offline/update behavior. Preserve drafts and unsynced edits while testing.
 

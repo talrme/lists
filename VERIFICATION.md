@@ -1,5 +1,13 @@
 # Verification — November 29, 2026
 
+## Compact Saved Lists and Recently Added
+
+The owner confirmed publishing rules-only commit 7c8b31c, clearing the immutable saved-list creation time/recent-sort client gate. This is owner confirmation, not independent production-rules verification. Recently added uses original command creation time, descending; undated legacy lists follow alphabetically without backfill or updatedAt guesses. Editing/archive/restore retains the original date. Personal sort continues through the scoped account preference queue.
+
+Custom order now has the same compact row height as every other mode, including 320px. Removed the direct row table shortcut, grip and up/down controls. Whole-row Sortable follows To-do's immediate mouse/150ms touch hold, excludes action buttons and preserves ordinary click/tap opening. Touch holds/actual drags suppress accidental opening; chosen/drag states protect redraws and updates. Alt+ArrowUp/ArrowDown retains keyboard ordering without visible controls. Edit still offers Table view with the existing draft guard.
+
+Passed 133 pure tests, 212 local rule checks, saved-list management (all four sorts, equal row heights, no extra controls, keyboard order, rollback/account isolation/60 layouts), immediate mouse/touch-hold drag/click checks, saved defaults, table navigation/edits (60 layouts), recipe imports (60 layouts), groceries (80 layouts), guide (60 layouts), offline-shell and guarded automatic updates. Actual SDK/demo-emulator admin.cjs passed date creation/restore, recent-sort server persistence, personal preference sync/privacy, offline cold reload and existing household regressions. Phone/desktop screenshots inspected. App102/groceries41/grocery CSS27/saved-manager3/list-preferences2/core5/store5/organizer5/firebase grocery6/guide40/worker82. Synthetic data only; no production writes or physical-device verification.
+
 ## Recently Added Rules Preparation
 
 Prepared optional immutable numeric value.createdAt for saved lists, preserving undated legacy compatibility and forbidding edit/backfill/removal, plus recent as an allowed owner-private listSort value. The timestamp-writing/recent-sort client remains unreleased until owner publication confirmation. No new collection/index or production data mutation.

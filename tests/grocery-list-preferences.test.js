@@ -11,3 +11,7 @@ test('preference normalization retains archived IDs but ignores malformed entrie
  assert.equal(groceryPreferenceId('a-b','c'),groceryPreferenceId('a-b','c'));assert.notEqual(groceryPreferenceId('a-b','c'),groceryPreferenceId('a','b-c'));
  const settings=groceryPreferences({starred:['list--gone','bad','list--gone',null],order:['list--c','list--c'],listSort:'bad',showAisles:false});assert.deepEqual(settings.starred,['list--gone']);assert.deepEqual(settings.order,['list--c']);assert.equal(settings.listSort,'starred');assert.equal(settings.showAisles,false);assert.equal(groceryPreferences(null).groupBy,'category');
 });
+test('recent order uses immutable creation times, not edit times, with undated lists last',()=>{
+ const recent=[{...row('a','Apples'),value:{...row('a','Apples').value,createdAt:10},updatedAt:999},{...row('b','Beans'),value:{...row('b','Beans').value,createdAt:30},updatedAt:30},{...row('c','Carrots'),value:{...row('c','Carrots').value,createdAt:20},updatedAt:40},{...row('d','Dates'),updatedAt:1000}];
+ assert.equal(groceryPreferences({listSort:'recent'}).listSort,'recent');assert.deepEqual(orderedSavedLists(recent,{listSort:'recent'}).map(row=>row.value.name),['Beans','Carrots','Apples','Dates']);
+});

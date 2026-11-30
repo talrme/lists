@@ -1,4 +1,4 @@
-import {groceryPreferenceId} from './grocery-list-preferences.js?v=1';
+import {groceryPreferenceId} from './grocery-list-preferences.js?v=2';
 export const accountDefaults={style:1,palette:'original',showSomeday:false,audiences:{},extendedDays:5,completedToday:true,desktopColumnOrder:[],editorModes:{}};
 export const tagName=value=>String(value||'').trim().replace(/\s+/g,' ').normalize('NFC');
 export const tagKey=value=>tagName(value).toLocaleLowerCase('en-US');

@@ -1,10 +1,10 @@
 import {catalogId,categories,initialStores,defaultStore,normalize,suggestions} from './grocery-catalog.js?v=2';
-import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=4';
+import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=5';
 import {locationField} from './grocery-location-field.js?v=3';
 import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=4';
 import {catalogTable} from './grocery-catalog-table.js?v=7';
-import {groceryPreferences} from './grocery-list-preferences.js?v=1';
-import {savedListManager} from './grocery-saved-manager.js?v=2';
+import {groceryPreferences} from './grocery-list-preferences.js?v=2';
+import {savedListManager} from './grocery-saved-manager.js?v=3';
 import {catalogSuggestions} from './grocery-catalog-suggestions.js?v=1';
 import {bindQuantityStepper,wholeQuantityStep} from './grocery-quantity.js?v=1';
 import {unitChoices} from './grocery-units.js?v=2';
@@ -227,7 +227,7 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   open('Saved lists',`<div class="grocery-selection-tools"><button class="secondary" id="new-grocery-list">${icon('plus')}New list</button><button class="text-button" id="save-shopping-list" ${active().length?'':'disabled'}>Save current list</button></div><div data-saved-manager></div>`);
   const leave=()=>{listManager?.dispose();listManager=null;updatePassive=()=>{};};
   document.querySelector('#new-grocery-list').onclick=()=>{leave();listEditor();};document.querySelector('#save-shopping-list').onclick=()=>{leave();listEditor({value:{name:'',entries:active().map(row=>row.value)}});};
-  listManager=savedListManager({getRows:()=>data.rows,getSettings:()=>personal,saveSettings:savePersonal,readOnly,ready:()=>personalReady&&!personalSaving&&!deleting.size,context,motion,onUse:row=>{leave();chooseItems(row.value.name,row.value.entries);},onEdit:row=>{leave();listEditor(row);},onTable:row=>{leave();catalogManager(row.id);},onDelete:row=>{void removeEntry(row.id,{title:'Delete "'+row.value.name+'"?',message:'Delete this saved list for the household? Your shopping items, catalog and purchase history will not change.',command:patch('list',row.key,{archived:true},row.rev),valid:()=>!!listManager?.node.isConnected,redraw:()=>listManager?.receive()});}});
+  listManager=savedListManager({getRows:()=>data.rows,getSettings:()=>personal,saveSettings:savePersonal,readOnly,ready:()=>personalReady&&!personalSaving&&!deleting.size,context,motion,onUse:row=>{leave();chooseItems(row.value.name,row.value.entries);},onEdit:row=>{leave();listEditor(row);},onDelete:row=>{void removeEntry(row.id,{title:'Delete "'+row.value.name+'"?',message:'Delete this saved list for the household? Your shopping items, catalog and purchase history will not change.',command:patch('list',row.key,{archived:true},row.rev),valid:()=>!!listManager?.node.isConnected,redraw:()=>listManager?.receive()});}});
   document.querySelector('[data-saved-manager]').append(listManager.node);updatePassive=()=>listManager?.receive();listManager.receive();icons();
   document.querySelector('#dialog-body').firstElementChild._beforeClose=()=>!listManager?.isBusy();
  }
