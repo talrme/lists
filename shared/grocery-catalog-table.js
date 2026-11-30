@@ -1,16 +1,16 @@
 import {defaultStore,normalize} from './grocery-catalog.js?v=2';
-import {catalogItems} from './grocery-catalog-edit.js?v=3';
+import {catalogItems,catalogDelete} from './grocery-catalog-edit.js?v=4';
 import {esc} from './task-fields.js?v=organizer1';
 import {categoryNames} from './grocery-category-field.js?v=3';
 import {unitChoices} from './grocery-units.js?v=2';
 import {tableScopes,tableItems,sortedTableItems,tableEdit,tableAdd} from './grocery-table-core.js?v=2';
 
-export function catalogTable({getRows,stores,send,readOnly,context,close,onList,initialStore,confirmAction=async()=>false}){
+export function catalogTable({getRows,stores,send,readOnly,context,close,onList,onEdit,initialScope='all',initialStore,confirmAction=async()=>false}){
  const node=document.createElement('form');node.id='grocery-catalog-table';node.className='grocery-catalog-table';node.setAttribute('aria-label','Grocery item table');
  const headings=[['name','Item'],['aisle','Store aisle'],['category','Catalog category'],['quantity','Quantity'],['unit','Unit'],['defaultToAdd','Default to add']];
  node.innerHTML=`<div class="catalog-table-toolbar"><label>View<select data-table-scope aria-label="Items to view"></select></label><label class="catalog-table-search">Find item<input type="search" data-table-search autocomplete="off" maxlength="120"></label><label>Store<select data-table-store></select></label><button type="button" class="icon-button" data-table-list aria-label="Catalog list view" title="Catalog list view"><i data-lucide="list" aria-hidden="true"></i></button></div><div class="catalog-table-add"><label class="sr-only" for="catalog-table-add-name">Add item</label><input id="catalog-table-add-name" data-table-add-name placeholder="Add a catalog item" list="catalog-table-suggestions" autocomplete="off" maxlength="120"><datalist id="catalog-table-suggestions"></datalist><button type="button" class="icon-button" data-table-add aria-label="Add catalog item" title="Add catalog item"><i data-lucide="plus" aria-hidden="true"></i></button></div><p class="catalog-table-status settings-note" role="status"></p><div class="catalog-table-scroll" tabindex="0" aria-label="Catalog table"><table><thead><tr>${headings.map(([key,label])=>`<th scope="col" data-table-column="${key}" ${key==='aisle'?'data-aisle-heading':''}><button type="button" data-table-sort="${key}" title="Sort by ${label.toLowerCase()}">${label}<i data-lucide="arrow-up-down" aria-hidden="true"></i></button></th>`).join('')}</tr></thead><tbody></tbody></table></div><div class="catalog-table-footer"><span data-table-count></span><button type="button" class="text-button" data-table-discard hidden>Discard unsaved changes</button></div>`;
  const body=node.querySelector('tbody'),storeInput=node.querySelector('[data-table-store]'),scopeInput=node.querySelector('[data-table-scope]'),search=node.querySelector('[data-table-search]'),addInput=node.querySelector('[data-table-add-name]'),addButton=node.querySelector('[data-table-add]'),status=node.querySelector('[role=status]'),entries=new Map(),epoch=context();
- let filter='all',storeId=initialStore||defaultStore,column='name',direction=1,pending=0,disposed=false,closeRequested=false;
+ let filter=initialScope,storeId=initialStore||defaultStore,column='name',direction=1,pending=0,disposed=false,closeRequested=false;
  const valid=()=>!disposed&&epoch===context();
  const typed=entry=>document.activeElement===entry.quantity&&entry.quantity.value!==String(entry.draft?.quantity??entry.source.quantity);
  const dirty=()=>!!addInput.value.trim()||[...entries.values()].some(entry=>entry.draft||typed(entry));
@@ -20,7 +20,7 @@ export function catalogTable({getRows,stores,send,readOnly,context,close,onList,
  async function save(entry){
   if(!valid()||entry.pending||!entry.draft||readOnly())return;
   const draft=structuredClone(entry.draft);entry.pending=true;pending++;entry.error.textContent='';status.textContent='Saving on this device…';render();
-  try{await send(tableEdit(getRows(),entry.base||entry.source,draft));if(!valid())return;entry.draft=null;entry.base=null;status.textContent='Saved on this device';}
+  try{await send(draft.deleteCatalog?catalogDelete(getRows(),entry.source.catalogId):tableEdit(getRows(),entry.base||entry.source,draft));if(!valid())return;entry.draft=null;entry.base=null;status.textContent='Saved on this device';}
   catch(error){if(!valid())return;entry.error.textContent=error.message||'Could not save. Try again.';status.textContent='A change could not be saved.';closeRequested=false;}
   finally{if(valid()){entry.pending=false;pending--;render();if(closeRequested&&!pending&&!dirty())close();}}
  }
@@ -56,7 +56,9 @@ export function catalogTable({getRows,stores,send,readOnly,context,close,onList,
     entry.quantity.onfocus=entry.unit.onfocus=entry.defaultInput.onfocus=()=>{if(!entry.draft)entry.base=structuredClone(entry.source);};
     entry.quantity.onchange=()=>change(entry,{quantity:entry.quantity.value});entry.unit.onchange=()=>change(entry,{unit:entry.unit.value});entry.defaultInput.onchange=()=>change(entry,{defaultToAdd:entry.defaultInput.checked});
     entry.quantity.oninput=busy;entry.quantity.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();entry.quantity.blur();}};
-    entry.remove.onclick=async()=>{if(!valid()||readOnly()||entry.pending||entry.confirming)return;entry.confirming=true;const source=structuredClone(entry.source);try{if(await confirmAction('Remove '+source.name+'?','Remove this item from the selected list only? The catalog and purchase history will not change.','Remove')){if(!valid()||readOnly()||filter!==source.scope)return;entry.base=source;entry.draft={remove:true};await save(entry);}}finally{entry.confirming=false;}};
+    entry.edit=document.createElement('button');entry.edit.type='button';entry.edit.className='icon-button';entry.edit.dataset.cellEdit='';entry.edit.innerHTML='<i data-lucide="pencil" aria-hidden="true"></i>';entry.remove.before(entry.edit);
+    entry.edit.onclick=()=>{if(!valid()||readOnly()||pending||dirty())return;onEdit?.(catalogItems(getRows()).find(item=>item.id===entry.source.catalogId));};
+    entry.remove.onclick=async()=>{if(!valid()||readOnly()||pending||dirty()||entry.confirming)return;entry.confirming=true;const source=structuredClone(entry.source),all=source.scope==='all';try{if(await confirmAction((all?'Delete ':'Remove ')+source.name+'?',all?'Delete this item from the catalog, shopping list and every saved list for the household? Past purchases will stay in history.':'Remove this item from the selected list only? The catalog and purchase history will not change.',all?'Delete item':'Remove')){if(!valid()||readOnly()||filter!==source.scope)return;entry.base=source;entry.draft=all?{deleteCatalog:true}:{remove:true};await save(entry);}}finally{entry.confirming=false;}};
     row.querySelector('[data-cell-retry]').onclick=()=>{try{const current=tableItems(getRows(),entry.source.scope).find(item=>item.key===entry.source.key);if(!current)throw Error('This item is no longer in the list. Discard this change.');entry.base=structuredClone(current);void save(entry);}catch(error){entry.error.textContent=error.message;}};
    }
    entry.source=item;entry.row.querySelector('.catalog-table-item>span').textContent=item.name+(item.archived?' (archived)':'');
@@ -67,7 +69,7 @@ export function catalogTable({getRows,stores,send,readOnly,context,close,onList,
    entry.defaultInput.checked=entry.draft?.defaultToAdd??item.defaultToAdd??true;
    const blocked=readOnly()||entry.pending||!!entry.draft,scopedBlocked=blocked||(filter!=='all'&&filter!=='shopping'&&pending>0);
    for(const [control,label]of [[entry.aisle,'Aisle'],[entry.category,'Catalog category'],[entry.quantity,'Quantity'],[entry.unit,'Unit'],[entry.defaultInput,'Default to add']])control.setAttribute('aria-label',label+' for '+item.name);
-   entry.aisle.disabled=blocked||!storeId;entry.category.disabled=blocked;entry.quantity.disabled=scopedBlocked;entry.unit.disabled=scopedBlocked;entry.defaultInput.disabled=scopedBlocked;entry.remove.disabled=scopedBlocked;entry.remove.hidden=filter==='all';entry.remove.setAttribute('aria-label','Remove '+item.name+' from list');entry.row.querySelector('[data-cell-retry]').hidden=!entry.error.textContent;
+   entry.aisle.disabled=blocked||!storeId;entry.category.disabled=blocked;entry.quantity.disabled=scopedBlocked;entry.unit.disabled=scopedBlocked;entry.defaultInput.disabled=scopedBlocked;entry.remove.disabled=scopedBlocked||pending>0;entry.remove.hidden=false;entry.remove.setAttribute('aria-label',filter==='all'?'Delete '+item.name+' everywhere':'Remove '+item.name+' from list');entry.remove.title=filter==='all'?'Delete item everywhere':'Remove from this list';entry.edit.hidden=filter!=='all';entry.edit.disabled=blocked||pending>0;entry.edit.title='Edit '+item.name;entry.edit.setAttribute('aria-label','Edit '+item.name);entry.row.querySelector('[data-cell-retry]').hidden=!entry.error.textContent;
    if(entry.row!==cursor)body.insertBefore(entry.row,cursor);cursor=entry.row.nextElementSibling;
   }
   node.querySelector('table').classList.toggle('catalog-table-scoped',filter!=='all');node.querySelector('table').classList.toggle('catalog-table-template',!['all','shopping'].includes(filter));node.querySelectorAll('[data-table-column="defaultToAdd"]').forEach(cell=>cell.hidden=['all','shopping'].includes(filter));node.querySelectorAll('[data-table-column="quantity"],[data-table-column="unit"]').forEach(cell=>cell.hidden=filter==='all');

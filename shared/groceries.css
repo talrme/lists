@@ -71,7 +71,7 @@
 #dialog:has(.grocery-catalog-table)>.modal-header{padding:8px 16px;margin:0;flex-shrink:0}
 #dialog:has(.grocery-catalog-table)>#dialog-body{flex:1;min-height:0;padding:0;overflow:hidden}
 .grocery-catalog-table{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0}
-.catalog-table-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:8px 16px;flex-shrink:0}
+.catalog-table-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) minmax(180px,1.5fr) minmax(160px,1fr) 44px;align-items:end;gap:12px;padding:12px 16px;flex-shrink:0;border-bottom:1px solid var(--line);margin-bottom:12px}
 .catalog-table-toolbar>label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 170px;font-size:12px;color:var(--muted)}
 .catalog-table-toolbar input,.catalog-table-toolbar select{width:100%;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit;font-size:14px}
 .catalog-table-add{display:flex;gap:6px;padding:0 16px 8px;flex-shrink:0;min-width:0}
@@ -126,7 +126,9 @@
 .catalog-table-scroll table.catalog-table-scoped th:first-child{width:29%}
 .catalog-table-scroll input[data-cell-quantity]{width:100%;min-width:0;min-height:44px;padding:7px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:4px}
 @media(max-width:600px){.catalog-table-scroll table.catalog-table-scoped th:first-child{width:170px}}
-@media(max-width:600px){.catalog-table-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:8px;padding:8px 12px}.catalog-table-toolbar>label:first-child{grid-row:1;grid-column:1}.catalog-table-toolbar>.catalog-table-search{grid-row:2;grid-column:1/3}.catalog-table-toolbar>label:nth-child(3){grid-row:1;grid-column:2/4}.catalog-table-toolbar>[data-table-list]{grid-row:2;grid-column:3;width:36px}.catalog-table-add{padding-left:12px;padding-right:12px}}
+@media(max-width:700px){.catalog-table-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;padding:10px 12px}.catalog-table-toolbar>label:first-child{grid-row:1;grid-column:1}.catalog-table-toolbar>.catalog-table-search{grid-row:2;grid-column:1/3}.catalog-table-toolbar>label:nth-child(3){grid-row:1;grid-column:2/4}.catalog-table-toolbar>[data-table-list]{grid-row:2;grid-column:3;width:44px}.catalog-table-add{padding-left:12px;padding-right:12px}}
+.grocery-table-shortcut{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:16px auto;color:var(--muted)}
+.grocery-table-shortcut svg{width:17px;height:17px}
 .catalog-table-toolbar .grocery-grouping>button{min-height:40px;font-size:12px;padding:6px 10px;white-space:nowrap;color:var(--muted)}
 .catalog-table-toolbar .grocery-grouping>[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .catalog-table-status{margin:0 16px 8px;min-height:0;flex-shrink:0}.catalog-table-status:empty{display:none}

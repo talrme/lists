@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Catalog Actions and Table Shortcuts
+
+All items now has pencil/classic-editor and confirmed trash actions per row. catalogDelete archives the catalog override, deactivates matching shopping records and removes every occurrence from loaded saved lists (including archived lists) in one expectedRev-guarded receipt-backed command. Past purchases remain unchanged; advancing inactive item revisions prevents stale purchase Undo. Concurrent new lists are not a server-enforced cascade. Shopping and existing saved-list editors have scoped Table view shortcuts; unsaved saved-list drafts require discard confirmation. Toolbar uses aligned desktop tracks and two phone rows.
+
+Passed all 127 pure tests; grocery-table.cjs (edit, cancel/confirm cascade, explicit re-add, shortcut scopes, draft discard/cancel, 60 layouts, refresh and keyboard-height simulation); groceries.cjs (80 layouts); grocery-saved-defaults.cjs; offline-shell.cjs; updates.cjs. Inspected all-items screenshots at 320px and 1280px, plus scoped 390px. Actual Firebase SDK/demo-emulator admin.cjs passed offline deletion, cold reload, reconnect, partner/server readback across ten saved lists and shopping. The added test waits for actual All synced after reconnect, not the transient startup empty pending queue. No production writes, rules/schema changes or real-user data fixtures. App94/groceries33/CSS22/catalog-table6/catalog-edit4/worker74.
+
 ## Saved-List Help and Optional Units
 
 Renamed the editor checkbox heading to Add by default with a touch/keyboard info button revealing one sentence. Count-only entries now display a pencil/native unit picker rather than each; selecting No unit restores unit:each without a migration. Explicit/custom units remain visible, and changing the native select updates only its label without redrawing drafts. Saved-list workflow passes help toggle, default retention, unit/no-unit choices, decimal steps and 320/390/1280px alignment. App93/groceries32/CSS21/worker73; no schema/rules changes or production writes.

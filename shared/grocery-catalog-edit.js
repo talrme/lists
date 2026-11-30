@@ -17,3 +17,12 @@ export function catalogEdit(rows,id,{category,locations}={}){
  const value=old?changes:{...fields,aliases:item.aliases||[],archived:!!item.archived,source:item.source||'Household',...changes};
  return {action:'write',rows:[{id:docId('catalog',id),key:id,type:'catalog',kind:'patch',expectedRev:old?.rev||0,value}]};
 }
+export function catalogDelete(rows,id){
+ const item=catalogItems(rows).find(item=>item.id===id&&!item.archived);if(!item)throw Error('This item is no longer in the catalog.');
+ const command=catalogEdit(rows,id,{category:item.category});command.rows[0].value.archived=true;
+ for(const row of rows){
+  if(row.type==='item'&&row.value.catalogId===id)command.rows.push({id:row.id,key:row.key,type:'item',kind:'patch',expectedRev:row.rev,value:{active:false}});
+  if(row.type==='list'&&row.value.entries.some(entry=>entry.catalogId===id))command.rows.push({id:row.id,key:row.key,type:'list',kind:'patch',expectedRev:row.rev,value:{entries:row.value.entries.filter(entry=>entry.catalogId!==id)}});
+ }
+ return command;
+}
