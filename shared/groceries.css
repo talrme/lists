@@ -133,6 +133,12 @@
 @media(max-width:700px){.catalog-table-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;padding:10px 12px}.catalog-table-toolbar>label:first-child{grid-row:1;grid-column:1}.catalog-table-toolbar>.catalog-table-search{grid-row:2;grid-column:1/3}.catalog-table-toolbar>label:nth-child(3){grid-row:1;grid-column:2/4}.catalog-table-toolbar>[data-table-list]{grid-row:2;grid-column:3;width:44px}.catalog-table-add{padding-left:12px;padding-right:12px}}
 .grocery-table-shortcut{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:16px auto;color:var(--muted)}
 .grocery-table-shortcut svg{width:17px;height:17px}
+.saved-add-tools{position:relative}
+.saved-catalog-suggestions{z-index:4;max-height:240px;overscroll-behavior:contain}
+.saved-catalog-suggestions>button{gap:10px}
+.saved-catalog-suggestions>button>span{min-width:0;overflow-wrap:anywhere}
+.saved-catalog-suggestions>button>small{max-width:45%;text-align:right;overflow-wrap:anywhere}
+.saved-catalog-suggestions>button[aria-selected=true],.saved-catalog-suggestions>button:hover,.saved-catalog-suggestions>button:focus-visible{background:var(--soft);color:var(--accent)}
 .saved-list-sort{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:12px 0;font-size:12px;color:var(--muted)}
 .saved-list-sort select{min-height:44px;max-width:190px;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;font:inherit}
 .grocery-saved-manager .grocery-saved-list{gap:3px}

@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Saved-List Catalog Suggestions
+
+Replaced the browser-native saved-list datalist with a scoped in-app combobox/listbox. Focusing or tapping Find or add item browses active loaded catalog choices; typing searches names/aliases and shows category labels. Keyboard arrows/Enter, Escape/Tab, IME guards, focus/outside-widget dismissal and phone taps work without fetching extra data. Picks use current catalog IDs, quantities, units, categories, locations and notes. Manual new items still work; same-ID/unit additions increment only the recipe draft, preserving quantity/default-checkbox edits, and additions respect bounds. Save/Cancel semantics, catalog/shopping data and permissions remain unchanged.
+
+Passed 130 pure tests, new grocery-saved-catalog.cjs (blank browse, aliases, keyboard/IME, phone taps, catalog defaults, archived exclusion, duplicate safety, existing drafts, Save/Cancel, unchanged catalog/shopping and 60 layouts), saved-defaults, groceries (80 layouts), shopping keyboard, offline-shell and updates. Inspected 320px/1280px dropdown screenshots. App101/groceries40/CSS26/catalog-suggestions1/worker81. No schema/rules changes or production data writes.
+
 ## Personal Preferences Release Cleared
 
 The owner confirmed publishing the updated Firestore rules from 8f936a8, clearing the release gate for personal saved-list management, direct table entry and account preference syncing. This is owner confirmation, not independent production-rules verification. Recorded the confirmation in AGENTS, AI_README and FIREBASE_SETUP. Final checks pass: 130 pure tests, saved-list management/entry/failure/account-isolation/60-layout browser checks, and the actual SDK/local demo-emulator sync/offline/privacy suite. The first full SDK run hit an unrelated existing offline daily-receipt cache timing assertion; an unchanged rerun passed. No production data mutations or physical-device verification. Release assets remain App100/groceries39/CSS25/saved-manager2/worker80.
