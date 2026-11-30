@@ -1,5 +1,11 @@
 # Lists: Firebase Setup
 
+## Temporary Guest Shopping Links (Prepared)
+
+The guest client is gated on two one-time owner confirmations: enable the Anonymous sign-in provider in the existing lists-95c4f project (leave Google enabled), then publish the complete current firestore.rules. Neither needs repeating when sharing a link. Anonymous enablement does not itself grant any data access. No Cloud Function, billing upgrade, service-account secret, public-read wildcard or new index is required.
+
+Rules add groceryShares (256-bit random document-ID capabilities, member-created with two-day/two-week expiry capped at fourteen days and irreversible early revocation) and private groceryGuestSessions/ANONYMOUS_UID claims containing only a known share ID. Each guest read/write checks that share's household/environment/expiry/revocation. Guest queries are limited to item/catalog/store records; saved lists, meals, task/account/member data and history collection reads stay denied. Guests may check off/undo, and optionally add/edit shopping items, never catalog/store/list administration or physical deletion. Guest purchase/command records are UID-prefixed and other visitors cannot read them. Owner Google auth is unchanged. All 280 local demo-emulator checks pass, including expiry, revocation, malformed shares, cross-scope denial and add/check-only permissions. The client must remain unreleased until both confirmations; this is not a claim of live publication.
+
 ## Meal Recipe Ingredient Memory
 
 The owner confirmed publishing the complete rules from rules-only commit f5b505b, clearing the meal-recipe client release gate. This is owner confirmation, not independent production-rules verification. The update permits optional numeric ingredientsAddedAt on existing household saved lists, bounded to valid timestamps and monotonic on updates. It remembers explicit recipe-to-shopping additions across members/devices without changing recipe ingredients or meal text. Legacy lists remain valid without the field; no collection/index or migration. All 224 local demo-emulator checks pass. Website pushes do not publish rules.

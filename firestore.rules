@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function googleAccount() {
-      return request.auth != null && request.auth.token.email_verified == true
+      return request.auth != null && request.auth.token.get('email_verified', false) == true
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
     function administrator() {
@@ -16,6 +16,18 @@ service cloud.firestore {
         || (data.get('schemaVersion', 1) != 2 && request.auth.uid in data.get('memberUids', []));
     }
     function member(space) { return googleAccount() && invited(household(space)); }
+    function anonymousGuest() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function activeGroceryShare(data) { return data.revoked == false && data.expiresAt > request.time; }
+    function guestLink() {
+      let session = get(/databases/$(database)/documents/groceryGuestSessions/$(request.auth.uid)).data;
+      return get(/databases/$(database)/documents/groceryShares/$(session.shareId)).data;
+    }
+    function groceryGuest(space, environment) {
+      return anonymousGuest()
+        && exists(/databases/$(database)/documents/groceryGuestSessions/$(request.auth.uid))
+        && guestLink().space == space && guestLink().environment == environment && activeGroceryShare(guestLink());
+    }
+    function ownGuestRecord(id) { return anonymousGuest() && id.matches('^guest-' + request.auth.uid + '-[a-zA-Z0-9-]{1,60}$'); }
     function readable(task) { return task.visibility == 'shared' || task.ownerUid == request.auth.uid; }
     function validHousehold(data, space) {
       return data.keys().hasAll(['schemaVersion','title','memberEmails','memberUids','names','createdBy','createdAt','updatedAt','rev'])
@@ -70,6 +82,36 @@ service cloud.firestore {
     }
     function tagId(ids, i) { return ids.size() <= i || (ids[i] is string && ids[i].matches('^[a-zA-Z0-9-]{1,80}$')); }
     function validTagIds(ids) { return tagId(ids, 0) && tagId(ids, 1) && tagId(ids, 2) && tagId(ids, 3) && tagId(ids, 4) && tagId(ids, 5) && tagId(ids, 6) && tagId(ids, 7) && tagId(ids, 8) && tagId(ids, 9) && tagId(ids, 10) && tagId(ids, 11) && tagId(ids, 12) && tagId(ids, 13) && tagId(ids, 14) && tagId(ids, 15) && tagId(ids, 16) && tagId(ids, 17) && tagId(ids, 18) && tagId(ids, 19); }
+    match /groceryShares/{shareId} {
+      function validShare(data) {
+        return shareId.matches('^[a-f0-9]{64}$')
+          && data.keys().hasAll(['space','environment','createdBy','createdAt','expiresAt','revoked','allowAdd','storeId'])
+          && data.keys().hasOnly(['space','environment','createdBy','createdAt','expiresAt','revoked','allowAdd','storeId'])
+          && data.space is string && data.space.matches('^[a-z0-9][a-z0-9-]{0,47}$')
+          && data.environment is string && data.environment.matches('^[a-zA-Z0-9-]{1,100}$')
+          && data.createdBy is string && data.createdAt is timestamp && data.expiresAt is timestamp
+          && data.revoked is bool && data.allowAdd is bool && data.storeId is string && data.storeId.size() <= 100;
+      }
+      allow get: if member(resource.data.space) || (anonymousGuest() && activeGroceryShare(resource.data));
+      allow list: if member(resource.data.space);
+      allow create: if validShare(request.resource.data) && member(request.resource.data.space)
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt > request.time && request.resource.data.expiresAt <= request.time + duration.value(14, 'd')
+        && !request.resource.data.revoked;
+      allow update: if member(resource.data.space) && validShare(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked']) && request.resource.data.revoked;
+      allow delete: if false;
+    }
+    match /groceryGuestSessions/{uid} {
+      function validSession(data) {
+        let link = get(/databases/$(database)/documents/groceryShares/$(data.shareId)).data;
+        return data.keys().hasAll(['shareId']) && data.keys().hasOnly(['shareId'])
+          && data.shareId is string && data.shareId.matches('^[a-f0-9]{64}$') && activeGroceryShare(link);
+      }
+      allow get: if anonymousGuest() && request.auth.uid == uid;
+      allow create, update: if anonymousGuest() && request.auth.uid == uid && validSession(request.resource.data);
+      allow list, delete: if false;
+    }
     match /listUsers/{uid} {
       match /preferences/{id} {
         allow read: if googleAccount() && (request.auth.uid == uid || administrator());
@@ -223,11 +265,18 @@ service cloud.firestore {
             && value.keys().hasOnly(['name','locations','archived'])));
       }
       match /environments/{environment}/groceries/{id} {
-        allow read: if administrator() || member(space);
-        allow create: if member(space) && id.matches('^(item|catalog|list|store|meal|shop)--[a-zA-Z0-9-]{1,160}$')
+        allow get: if administrator() || member(space) || (groceryGuest(space, environment) && id.matches('^(item|catalog|store)--[a-zA-Z0-9-]{1,160}$'));
+        allow list: if administrator() || member(space) || (groceryGuest(space, environment) && resource.data.type in ['item','catalog','store']);
+        allow create: if (member(space) || (groceryGuest(space, environment) && guestLink().allowAdd
+            && request.resource.data.type == 'item' && request.resource.data.value.active
+            && request.resource.data.key == request.resource.data.value.catalogId))
+          && id.matches('^(item|catalog|list|store|meal|shop)--[a-zA-Z0-9-]{1,160}$')
           && id == request.resource.data.type + '--' + request.resource.data.key
           && validGrocery(request.resource.data) && request.resource.data.rev == 1;
-        allow update: if member(space) && validGrocery(request.resource.data)
+        allow update: if (member(space) || (groceryGuest(space, environment) && resource.data.type == 'item'
+            && request.resource.data.value.catalogId == resource.data.value.catalogId
+            && (guestLink().allowAdd || request.resource.data.value.diff(resource.data.value).affectedKeys().hasOnly(['active']))))
+          && validGrocery(request.resource.data)
           && request.resource.data.type == resource.data.type && request.resource.data.key == resource.data.key
           && request.resource.data.rev == resource.data.rev + 1
           && (resource.data.type != 'list' || request.resource.data.value.get('createdAt', null) == resource.data.value.get('createdAt', null))
@@ -244,9 +293,10 @@ service cloud.firestore {
             && value.storeId is string && value.storeId.size() <= 100 && value.undone is bool
             && value.keys().hasOnly(['name','category','quantity','unit','notes','catalogId','locations','active','at','day','storeId','undone','itemId','itemRev']);
         }
-        allow read: if administrator() || member(space);
-        allow create: if member(space) && validPurchase(request.resource.data) && request.resource.data.rev == 1 && !request.resource.data.value.undone;
-        allow update: if member(space) && validPurchase(request.resource.data)
+        allow get: if administrator() || member(space) || (groceryGuest(space, environment) && ownGuestRecord(id));
+        allow list: if administrator() || member(space);
+        allow create: if (member(space) || (groceryGuest(space, environment) && ownGuestRecord(id))) && validPurchase(request.resource.data) && request.resource.data.rev == 1 && !request.resource.data.value.undone;
+        allow update: if (member(space) || (groceryGuest(space, environment) && ownGuestRecord(id))) && validPurchase(request.resource.data)
           && request.resource.data.rev == resource.data.rev + 1
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rev','updatedAt','value'])
           && request.resource.data.value.diff(resource.data.value).affectedKeys().hasOnly(['undone'])
@@ -254,8 +304,9 @@ service cloud.firestore {
         allow delete: if false;
       }
       match /environments/{environment}/groceryCommands/{id} {
-        allow read: if administrator() || member(space);
-        allow create: if member(space) && request.resource.data.keys().hasOnly(['actor','createdAt'])
+        allow get: if administrator() || member(space) || (groceryGuest(space, environment) && ownGuestRecord(id));
+        allow list: if administrator() || member(space);
+        allow create: if (member(space) || (groceryGuest(space, environment) && ownGuestRecord(id))) && request.resource.data.keys().hasOnly(['actor','createdAt'])
           && request.resource.data.actor == request.auth.uid && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
