@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Guest Shopping Release Cleared
+
+The owner confirmed Anonymous Auth enablement, then complete Firestore rules 433d3ed publication, clearing both guest client release gates. These are owner confirmations, not independent production configuration checks. Updated the current contract/setup/user documentation; no additional backend action is required when creating individual links. The prepared App106/worker86 guest implementation is approved for release. Production data remains untouched by tests.
+
+Final release checks passed: all 280 demo-emulator security checks, actual SDK owner/guest sharing workflow (including auth app isolation, live additions/purchases/Undo, check-only role, expiry/revocation clearing and unchanged catalog defaults), offline-shell and guarded updates. No production sharing tokens, anonymous accounts or shopping test records were created.
+
 ## Temporary Guest Shopping (Prepared Locally)
 
 Rules-only 433d3ed is pushed to main; the client remains unpushed on guest-shopping-prepared, pending two explicit owner confirmations: Anonymous Auth enabled and complete guest rules published. Neither has been confirmed. Provider setup instructions were requested one step at a time. No production data was read/seeded/mutated for tests, and no live permission publication is claimed.
