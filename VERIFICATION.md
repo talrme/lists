@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Import Completion and Menu Access
+
+Import recipes is now the final grocery action in the hamburger menu, below Recent shops, and no longer appears in grocery Advanced settings or saved-list actions. After the normal durable local save resolves, the importer clears saving/draft guards, permits closing, closes automatically, and shows a count-specific imported/Saved on this device notice through existing notifications. It does not claim server acknowledgement. Removed the ambiguous disabled completion form and View saved lists button. Failed saves retain pasted data and the retry path; pending saves still block close, and stale context/DOM callbacks cannot close a newer view.
+
+Passed 128 pure tests, recipe-import browser coverage (synthetic injected save failure, held pending save/blocked close, automatic completion/count notices, original/restored recipe persistence, menu placement and 60 layouts), groceries.cjs (80 layouts), offline-shell.cjs and updates.cjs. Inspected the phone menu screenshot. Actual SDK/demo-emulator admin.cjs passed ten-list offline import, one-list restoration, cold reload and partner/server readback with automatic close. Its first run completed grocery checks but timed out in a later unrelated Friends-household wait; an unchanged full rerun passed. App98/groceries37/guide38/recipe-import3/worker78. No production writes or rules/schema changes.
+
 ## Shopping Table Category Default
 
 Opening Table view directly from shopping now starts sorted by Grocery category ascending, with existing alphabetical item-name tie breaking. Other opening scopes keep their name-first default; manual column sorting and scope switches retain their behavior. Renamed the table heading and row-accessibility labels from Catalog category to Grocery category, without changing category data or edit scope. Passed grocery-table.cjs (shortcut/reopen default, renamed heading/accessible labels, existing sorts/edits and 60 layouts), five grocery-table pure tests, offline-shell.cjs and updates.cjs. App97/groceries36/catalog-table7/worker77. No production writes or rules/schema changes.
