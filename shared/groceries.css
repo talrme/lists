@@ -177,6 +177,20 @@
 .meal-plan-date>strong{font-weight:600;overflow-wrap:anywhere}
 .meal-plan-date>span{font-size:11px;color:var(--muted)}
 .meal-plan-entry{min-width:0}
+.saved-purchase-picker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 16px;padding:4px 0}
+.saved-purchase-picker>summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600}
+.saved-purchase-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:4px 0}
+.saved-purchase-filters label{display:grid;gap:4px;font-size:11px;color:var(--muted);min-width:0}
+.saved-purchase-filters input,.saved-purchase-filters select{font:inherit;font-size:13px;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.saved-purchase-filters input{font-size:16px}
+.saved-purchase-results{max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+.saved-purchase-row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}
+.saved-purchase-row>span{flex:1;min-width:0}.saved-purchase-row strong,.saved-purchase-row small{display:block;overflow-wrap:anywhere}
+.saved-purchase-row strong{font-size:13px}.saved-purchase-row small{font-size:11px;color:var(--muted)}
+.saved-purchase-row>button{flex-shrink:0}.saved-purchase-row svg{width:17px;height:17px}
+.staples-presets{margin-bottom:14px;display:flex}.staples-presets>button{flex:1;min-width:0;min-height:40px;white-space:normal;font-size:13px}
+.staples-presets>button[aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:600}
+#build-staples-list{display:inline-flex;align-items:center;gap:5px}#build-staples-list svg{width:16px;height:16px}
 .meal-recipe-suggestions{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface);margin:0 0 6px}
 .meal-recipe-suggestions[hidden]{display:none}
 .meal-recipe-suggestions>button{display:block;width:100%;min-height:44px;padding:8px 10px;text-align:left;font-size:13px;overflow-wrap:anywhere}
