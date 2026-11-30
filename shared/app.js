@@ -1,6 +1,6 @@
 import {config} from '../config.js?v=lists-95c4f';
 import {dayKey,addDays,taskDraft,schedule,inView,shortDate,taskDay,taskOrder,insertionOrder,creationOrder,assignedTo,unassigned,candidateTasks,dateTiming} from './core.js?v=organizer1';
-import {createGroceries} from './groceries.js?v=29';
+import {createGroceries} from './groceries.js?v=30';
 import {openAsanaReview} from './asana-review.js?v=1';
 import {openAsanaImport} from './asana-import.js?v=1';
 import {isAdministrator} from './households.js?v=sharing2';
@@ -10,7 +10,7 @@ import {labels as effectLabels,presets as animationPresets,restore as restoreAni
 import {taskGestures} from './gestures.js?v=10';
 import {completionPress as bindCompletionPress} from './completion-press.js?v=1';
 import {createNotices} from './notices.js?v=4';
-import {guideMarkup} from './guide.js?v=34';
+import {guideMarkup} from './guide.js?v=35';
 import {setupUpdates} from './updates.js?v=6';
 import {drawerSwipe,modalViewport} from './mobile-ui.js?v=2';
 import {selectedTask,normalizeSelection} from './visibility.js?v=1';
@@ -22,6 +22,7 @@ import {waitingOrder,waitingDrop} from './waiting-board.js?v=1';
 import {normalizeColumnOrder,visibleColumnOrder} from './column-order.js?v=1';
 import {todayOrder,savedTodayOrder,mergeTodayOrder} from './today-order.js?v=2';
 import {completedOn,completedOrder,createCompletedToday} from './completed-today.js?v=3';
+import {activityControls,activityInPeriod,activityOrder,activityStamp} from './activity-history.js?v=1';
 import {sectionDraft,createSectionAdd} from './section-add.js?v=1';
 import {accountDefaults,taskTags,matchingTags,tagName,tagKey,canonicalTag,bucket} from './organizer.js?v=3';
 import {bindTagField} from './tag-field.js?v=2';
@@ -125,6 +126,7 @@ const desktopFinder=desktopSearch({mount:quickEntry,getTasks:()=>displayTasks().
 $('.list-heading').append($('#back-asap'));
 const phoneModal=modalViewport($('#dialog'));
 const completedToday=createCompletedToday({onToggle:toggleCompletedToday});
+const completedHistory=activityControls({prefix:'completed-history',onChange:()=>{revealedTask=null;skipDropAnimation=true;render();}});completedHistory.node.hidden=true;$('#task-list').before(completedHistory.node);
 const sectionAdd=createSectionAdd({icon,host:$('#task-list'),save:async(operation,target,origin)=>{
  if(preview||!ready||!user)throw new Error('Sign in to add a task.');
  const epoch=spaceEpoch;
@@ -225,7 +227,8 @@ function currentTasks(targetView=view){
   return displayTasks().filter(task=>task.category===category&&(task.visibility==='shared'||task.ownerUid===user?.uid))
     .filter(task=>task.id===revealedTask||selectedTask(task,{uid:user?.uid,email:user?.email,selection:chosen,profiles})||category==='todo'&&view==='today'&&picks.includes(task.id)&&candidateTasks([{...task,dueDate:null}],user?.uid,user?.email,today).length)
     .filter(task=>category==='todo'?view==='today'?!!taskDay(task,today,picks)&&taskDay(task,today,picks)<=lastDay:inView(task,view,today,picks):view==='done'?task.completed:!task.completed)
-    .sort(category==='todo'&&(boardVisible()||view==='today')?todayComparator():(a,b)=>taskOrder(displayedOrder(a),displayedOrder(b)));
+    .filter(task=>view!=='done'||task.id===revealedTask||activityInPeriod(task.completedAt,completedHistory.read().period,today,config.timeZone))
+    .sort(view==='done'?(a,b)=>activityOrder({id:a.id,name:a.title,at:a.completedAt},{id:b.id,name:b.title,at:b.completedAt},completedHistory.read().sort):category==='todo'&&(boardVisible()||view==='today')?todayComparator():(a,b)=>taskOrder(displayedOrder(a),displayedOrder(b)));
 }
 async function revealSearchTask(id){
  if(!await leaveInline()||gestures?.isActive()||completionPress?.isActive())return;
@@ -253,13 +256,13 @@ function rowMarkup(task,waitingCopy=false,displayLane=view){
   const rowView=actionView(task),resolvedTags=taskTags(task,tags),right=completionSide()==='right',wide=phoneMedia.matches||right;
   task={...task,assigneeUid:task.assigneeUid||(task.assigneeEmail?'email:'+task.assigneeEmail:null)};
   const suggestion=category==='todo'&&rowView==='today'&&!task.waiting&&dateTiming(task.dueDate,today)==='later'&&picks.includes(task.id);
-  const metadata=[suggestion?'From Later':null,(waitingCopy||displayLane==='later')&&(task.waiting?task.followUp:task.dueDate)?(waitingCopy?'Follow up · ':'')+shortDate(task.waiting?task.followUp:task.dueDate):null].filter(Boolean),hasDetails=!!task.description?.trim();
+  const metadata=[task.completed&&rowView==='done'?'Completed · '+activityStamp(task.completedAt,config.timeZone):null,suggestion?'From Later':null,(waitingCopy||displayLane==='later')&&(task.waiting?task.followUp:task.dueDate)?(waitingCopy?'Follow up · ':'')+shortDate(task.waiting?task.followUp:task.dueDate):null].filter(Boolean),hasDetails=!!task.description?.trim();
   const check=`<button type="button" class="task-check ${task.completed?'checked':''}" data-complete="${esc(task.id)}" aria-label="${task.completed?'Reopen':'Complete'} ${esc(task.title)}" ${busy.has(task.id)||preview?'disabled':''}>${icon(task.completed||wide?'check':'circle')}${!task.completed?`<span class="complete-preview" aria-hidden="true">${icon('check')}</span>`:''}</button>`;
   return `<div class="task-summary">${!right?check:''}<button ${pendingCompletions.has(task.id)?'disabled':''} class="task-content" aria-keyshortcuts="Alt+M" data-edit="${esc(task.id)}" aria-expanded="${inlineEditor?.id===task.id}"><span class="task-title"><span class="task-name">${esc(task.title)}</span>${task.waiting&&!waitingCopy&&view!=='waiting'?'<span class="waiting-badge" role="img" aria-label="Waiting for a response" title="Waiting for a response">'+waitingIcon()+'</span>':''}</span>${hasDetails?`<span class="task-excerpt">${esc(task.description.trim().replace(/\s+/g,' '))}</span>`:''}${metadata.length?`<span class="task-meta">${metadata.map(esc).join(' · ')}</span>`:''}</button>${resolvedTags.length?`<div class="row-tags">${resolvedTags.slice(0,2).map(tag=>`<button type="button" class="tag-chip" data-filter-tag="${esc(tag.id)}">${esc(tag.name)}</button>`).join('')}${resolvedTags.length>2?`<button type="button" class="tag-chip" data-edit="${esc(task.id)}" aria-label="See all tags for ${esc(task.title)}">+${resolvedTags.length-2}</button>`:''}</div>`:''}${suggestion?`<button type="button" class="text-button not-today" data-skip-later="${esc(task.id)}" aria-label="Not today: ${esc(task.title)}" title="Keep in Later and use today’s suggestion" ${preview||busy.has(task.id)?'disabled':''}>${icon('corner-down-left')}<span>Not today</span></button>`:''}${task.visibility==='shared'?avatar(task.assigneeUid,members,profiles):''}${category==='todo'&&!task.completed&&!task.someday&&quickActionsVisible()?`<button data-quick="week" data-id="${esc(task.id)}" class="icon-button defer-task" aria-label="${rowView==='upcoming'||rowView==='later'?'Move to Today':'Punt to Week'} ${esc(task.title)}" title="${rowView==='upcoming'||rowView==='later'?'Move to Today':'Punt to Week'}" ${preview||busy.has(task.id)?'disabled':''}>${icon(rowView==='upcoming'||rowView==='later'?'list-start':'corner-up-right')}</button>`:''}${right?check:''}</div>`;
 }
 function render(){
   rememberNavigation();
-  const shopping=category==='grocery';grocery?.show(shopping);$('#composer').hidden=shopping;$('#task-list').hidden=shopping;$('.list-heading').hidden=shopping;if(shopping)dayControls.hidden=true;
+  const shopping=category==='grocery';completedHistory.node.hidden=shopping||view!=='done';grocery?.show(shopping);$('#composer').hidden=shopping;$('#task-list').hidden=shopping;$('.list-heading').hidden=shopping;if(shopping)dayControls.hidden=true;
   if(shopping){sectionAdd.render([]);completedToday.reset();desktopFinder.setVisible(false);renderedLayout='';document.body.classList.remove('desktop-board','merged-board');$('#empty-state').hidden=true;updateNavigation();document.querySelectorAll('[data-category]').forEach(button=>button.toggleAttribute('aria-current',button.dataset.category===category));return;}
   if(!user||gestures?.isActive()||completionPress?.isActive())return;
   document.body.dataset.completionSide=completionSide();document.body.dataset.completionTarget=phoneMedia.matches||completionSide()==='right'?'wide':'standard';
@@ -606,7 +609,7 @@ function householdPicker(){return `<label class="field">Household<select id="hou
 function bindDaysSetting(){
  if($('#days-shown'))bindDayWheel($('#days-shown'),prefs.extendedDays,value=>{prefs.extendedDays=value;if(prefs.daysShown>1)prefs.daysShown=Math.max(boardVisible()?2:1,value);persist();render();});
 }
-function resetWorkspace(){navigationScope='';navigationValue='';preferencesReady=false;baselineSaving='';baselineAttempt='';sectionAdd.reset();completedToday.reset();clearTimeout(columnTimer);$('#task-list').classList.remove('column-transition');$('#empty-state').after(dayControls);revealedTask=null;highlightedTask=null;clearTimeout(highlightTimer);desktopFinder.reset();desktopFinder.setVisible(false);grocery?.reset();grocery?.show(false);completionPress?.cancel();tags=[];pendingCompletions.clear();notices.clear();inlineEditor?.form.remove();inlineEditor=null;ready=false;picks=[];dailyState=null;renderedLayout='';picking=false;pickedDay='';spaceEpoch++;tasks=[];members={};profiles={};category='todo';view='today';pendingCreation=null;$('#new-title').value='';composerFields.reset();$('#task-list').replaceChildren();updateNavigation();}
+function resetWorkspace(){completedHistory.reset();completedHistory.node.hidden=true;navigationScope='';navigationValue='';preferencesReady=false;baselineSaving='';baselineAttempt='';sectionAdd.reset();completedToday.reset();clearTimeout(columnTimer);$('#task-list').classList.remove('column-transition');$('#empty-state').after(dayControls);revealedTask=null;highlightedTask=null;clearTimeout(highlightTimer);desktopFinder.reset();desktopFinder.setVisible(false);grocery?.reset();grocery?.show(false);completionPress?.cancel();tags=[];pendingCompletions.clear();notices.clear();inlineEditor?.form.remove();inlineEditor=null;ready=false;picks=[];dailyState=null;renderedLayout='';picking=false;pickedDay='';spaceEpoch++;tasks=[];members={};profiles={};category='todo';view='today';pendingCreation=null;$('#new-title').value='';composerFields.reset();$('#task-list').replaceChildren();updateNavigation();}
 function switchHousehold(id){if(!id||!store?.selectSpace)return;close();const url=new URL(location.href);url.searchParams.set('household',id);history.replaceState(null,'',url);store.selectSpace(id);}
 function updateInstallManifest(){
   const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.set('household',currentSpace.id);const root=appRoot;

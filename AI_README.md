@@ -267,6 +267,12 @@ Actual edit events trigger a fresh check, and a local-only 250ms fallback notice
 
 For shell edits, bump CACHE in `sw.js`, HTML/app/module query versions where relevant, generator sources and matching offline test expectations; run the build. Read actual files for current version numbers rather than appending version histories to documentation.
 
+## Completed and Purchase History
+
+activity-history.js shares pure Pacific-calendar date filtering, stable newest/oldest/name ordering and date formatting, plus persistent select nodes for view controls. Unknown timestamps sort last in either date direction, remain in All dates and never get guessed from updatedAt. Completed view retains current authorization/audience filtering and shows completion timestamps; sorting never writes task ranks or changes active lists. A desktop search reveal may bypass date filters for its target; changing history controls clears that reveal. Completed controls reset on account/household/environment changes and remain absent from shopping/active views.
+
+Grocery menu/settings offer Recently purchased and Recent shops with Items/Shops switching. Item history reads visiblePurchases, excluding undone and cutoff-hidden shops, and displays purchase snapshot quantity/unit/time plus current store name. Controls stay mounted during live snapshots. Tapping opens the existing chooseItems preview; no automatic shopping writes or increases. Initial 300-purchase subscription stays unchanged; Load older purchases explicitly calls groceryOlder and filters/sorts all loaded history without claiming completeness. Paging callbacks guard container and workspace epoch. No schemas/rules/extra background history queries. tests/activity-history.test.js and activity-history.cjs cover date boundaries, unknown times, both sort directions/name, privacy, scope reset, live Undo, re-add and responsive layouts.
+
 ## Verification and Development
 
 ```sh

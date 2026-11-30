@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Completed and Purchase History Views
+
+Completed tasks now default to newest completion first with newest/oldest/name sorting, All dates/Today/7-day/30-day filters and recorded completion-time subtitles. Unknown legacy dates remain under All dates, last in date sorts, never inferred from updatedAt. Existing authorization/owner filters, details/reopen and active-list order remain intact. Recently purchased adds individual purchase history with matching controls, quantity/time/store subtitles, explicit older-page loading, add-again previews and Items/Shops switching. Undone purchases/deleted shops remain excluded; live snapshots retain filter nodes/values. Shared pure/date and browser tests cover both sections, Pacific boundaries, legacy dates, privacy/reset, live Undo, re-add, tabs and phone/desktop layouts. App91/groceries30/styles45/guide35/worker71. No schema/rules changes or production writes.
+
 ## Compact Saved-List Editor
 
 Replaced two-line ingredient forms with aligned single-row names, minus/plus quantity controls, units, default checkboxes and muted remove icons. Shared wholeQuantityStep keeps whole-step rounding and bounds; decimal typing remains supported. Removed the redundant top Save row only in saved-list editors, retaining footer Save/Cancel and existing draft/revision handling. Responsive checks cover 320/390/1280px control alignment and overflow; browser regression covers decimal stepping, the one-item lower bound, saving quantities, default preservation and Cancel. App90/groceries29/CSS19/worker70. No schema/rules changes or production writes.
