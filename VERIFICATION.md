@@ -1,5 +1,17 @@
 # Verification — November 29, 2026
 
+## Temporary Guest Shopping (Prepared Locally)
+
+Rules-only 433d3ed is pushed to main; the client remains unpushed on guest-shopping-prepared, pending two explicit owner confirmations: Anonymous Auth enabled and complete guest rules published. Neither has been confirmed. Provider setup instructions were requested one step at a time. No production data was read/seeded/mutated for tests, and no live permission publication is claimed.
+
+Prepared grocery-menu Share groceries with 2-day/2-week server-bounded capabilities, default-on additions, selected store, copy/native share, scoped owner link listing and irreversible revoke. Cryptographic tokens are 32 random bytes/64 hex characters, shared in guest.html URL fragments. Owner API methods protect preview/scope/membership/connection and contribute in-flight saves to sign-out/update guards. The owner's existing Google sign-in/install sharing and durable offline queues are unchanged. Main offline cache contains only owner sharing modules, not guest pages/data.
+
+The separate guest page uses a per-token Firebase app and anonymous identity, with memory fallback if Auth persistence is unavailable. It reads only allowed shopping/catalog/store data, displays quantities/notes/known aisles, and supports catalog-assisted additions, whole-quantity purchase and guarded own Undo. Transactions reuse normal reducers and UID-prefixed immutable receipts, but never remember catalog defaults or enter an offline outbox. Drafts survive live changes/reconnect; offline controls disable. Expiry/revocation closes listeners and clears item/Undo/draft content. No guest catalog/store/template/meal/household/task management or history collection browsing. A copied/downloaded list cannot be recalled; server checks remain authoritative against client clock changes. Anyone forwarded a valid link has its permissions until expiry/revocation.
+
+Passed 143 pure tests and 280 security-rule checks, covering malformed/unknown/expired/revoked shares, private claims, cross-household/environment denial, optional-add vs check-only, owner identities/revision checks and existing private data protections. New actual-SDK/demo-emulator grocery-guest.cjs covers owner create/revoke, separate auth app/anonymous invocation (provider identities intercepted only in tests), guest live purchase/Undo/add/duplicates, catalog defaults unchanged, source notes/aisles, offline/reconnect/reload, check-only mode, expired/revoked content clearing and invalid tokens; 60 owner layouts plus six guest phone/desktop light/dark layouts passed, screenshots inspected. Existing actual SDK admin household/privacy/offline suite passed. Groceries 80 layouts, saved-list management 60, meal-recipes 60, guide 60, offline-shell and guarded updates passed. Physical-device behavior and real Anonymous provider activation remain unverified.
+
+Prepared App106/groceries45/firebase grocery9/grocery CSS30/guide44/worker86; new owner/guest sharing modules v1. No guest client release until both backend confirmations.
+
 ## Six-Day Ingredient Window
 
 Extended recipe ingredient-add suppression to six Pacific calendar dates (today plus five previous dates), using the same shared timestamp in both the meal UI and transactional reducer. Existing current-item coverage and concurrent/delayed-command protections remain. Single/multiple recipe actions now end with an ellipsis, and a tooltip says Choose ingredients before adding. Clicking still opens the existing selection preview; Cancel never stamps or adds.

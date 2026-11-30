@@ -8,6 +8,7 @@ import {organizerStore} from './organizer.js?v=5';
 import {groceryStore} from './grocery-store.js?v=7';
 import {importDrafts} from './asana-import-core.js?v=1';
 import {completionPatch} from './completed-today.js?v=1';
+import {grocerySharing} from './grocery-sharing.js?v=1';
 const VERSION='13.3.0';
 export async function connectFirebase(config,events) {
   const [appSdk,authSdk,dbSdk]=await Promise.all([
@@ -23,6 +24,8 @@ export async function connectFirebase(config,events) {
   let record=null,recordKey='',serverTasks=[],networkReady=false,saving=0,flushing=false,retryTimer=null,syncError='',memberNames={},memberProfiles={};
   let metadataState={pending:0,syncing:false,error:''},stopDaily=()=>{},dailyWatchKey='';
   let groceryState={pending:0,syncing:false,error:''};
+  const sharing=grocerySharing({sdk:dbSdk,db,getScope:()=>({uid:user?.uid,space:activeId,environment:activeEnvironment,preview:!!preview,ready:networkReady&&!!record?.household&&belongsTo(record.household,user)})});
+  async function shareSave(run){requireWritable();requireOnline();saving++;syncStatus();try{return await run();}finally{saving--;syncStatus();}}
   const groceries=groceryStore({sdk:dbSdk,db,device,project:config.firebase.projectId,events:{change:value=>events.groceries?.(value),status:value=>{groceryState=value;syncStatus();}}});
   const organizer=organizerStore({sdk:dbSdk,db,device,events:{change:value=>events.organizer?.(value),error:error=>events.error(error),status:value=>{metadataState=value;syncStatus();}}});
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('lists-device-'+config.firebase.projectId):null;
@@ -273,6 +276,9 @@ export async function connectFirebase(config,events) {
       void organizer.refresh();void groceries.refresh();void flushQueue();
     },
     activateGroceries:()=>groceries.activate(),
+    watchGroceryShares:(receive,fail)=>{requireWritable();return sharing.watch(receive,fail);},
+    createGroceryShare:options=>shareSave(()=>sharing.create(options)),
+    revokeGroceryShare:id=>shareSave(()=>sharing.revoke(id)),
     groceryCommand:command=>groceries.command(command),
     groceryOlder:()=>groceries.older(),
     savePreferences:(patch,options)=>organizer.write('preferences','main',patch,options),
