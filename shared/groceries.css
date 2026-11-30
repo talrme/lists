@@ -146,6 +146,16 @@
 .saved-list-move button{display:grid;place-items:center;width:26px;min-height:26px;padding:0;color:var(--muted)}
 .saved-list-grip{cursor:grab;touch-action:none}
 .saved-list-float{background:var(--surface);box-shadow:0 4px 12px #0002}
+@media(max-width:480px){
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag]){display:grid;grid-template-columns:32px minmax(0,1fr) repeat(4,32px);gap:2px;padding:4px 0}
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag])>[data-star-list]{grid-column:1;grid-row:1}
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag])>[data-use-list]{grid-column:2/-1;grid-row:1;padding:4px 0}
+ .grocery-saved-manager .grocery-saved-list>[data-saved-list-drag]{grid-column:2;grid-row:2;justify-self:end}
+ .grocery-saved-manager .saved-list-move{grid-column:3;grid-row:2;justify-self:center}
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag])>[data-edit-list]{grid-column:4;grid-row:2}
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag])>[data-table-saved-list]{grid-column:5;grid-row:2}
+ .grocery-saved-manager .grocery-saved-list:has([data-saved-list-drag])>[data-delete-list]{grid-column:6;grid-row:2}
+}
 .catalog-table-toolbar .grocery-grouping>button{min-height:40px;font-size:12px;padding:6px 10px;white-space:nowrap;color:var(--muted)}
 .catalog-table-toolbar .grocery-grouping>[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .catalog-table-status{margin:0 16px 8px;min-height:0;flex-shrink:0}.catalog-table-status:empty{display:none}

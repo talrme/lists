@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Saved-List Direct Table Entry (Local Follow-Up)
+
+Added a table-2 action beside every saved list, opening the correct list scope directly and disposing the manager's drag instance on navigation. Preserved the existing editor Table view shortcut and its unsaved-draft confirmation. Personal stars/order remain unchanged by navigation. In phone Custom order, row controls use a second line to keep names readable with the extra action. Passed list-management (correct table scope, unchanged shared data/order, 60 layouts), real mouse/touch list-drag, table/editor draft/navigation, offline-shell and update suites; inspected 320px screenshot. App100/groceries39/CSS25/saved-manager2/worker80. This follow-up remains local with the personal-list client pending owner confirmation of rules publication.
+
 ## Personal Saved Lists and Preference Audit (Client Prepared Locally)
 
 Saved lists now expose personal stars and Starred first/A to Z/Custom order. Custom supports real handle-only mouse/touch Sortable and up/down controls, automatic durable preference saves, focus restoration, storage-failure rollback, read-only/context/reset guards and no shared list mutations. New/unranked active lists append alphabetically; archived lists stay hidden without clearing their stars. Grocery store/grouping/aisle choices now sync privately in a per-user/household/environment preference document rather than browser-global storage.
