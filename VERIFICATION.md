@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Personal Preferences Release Cleared
+
+The owner confirmed publishing the updated Firestore rules from 8f936a8, clearing the release gate for personal saved-list management, direct table entry and account preference syncing. This is owner confirmation, not independent production-rules verification. Recorded the confirmation in AGENTS, AI_README and FIREBASE_SETUP. Final checks pass: 130 pure tests, saved-list management/entry/failure/account-isolation/60-layout browser checks, and the actual SDK/local demo-emulator sync/offline/privacy suite. The first full SDK run hit an unrelated existing offline daily-receipt cache timing assertion; an unchanged rerun passed. No production data mutations or physical-device verification. Release assets remain App100/groceries39/CSS25/saved-manager2/worker80.
+
 ## Saved-List Direct Table Entry (Local Follow-Up)
 
 Added a table-2 action beside every saved list, opening the correct list scope directly and disposing the manager's drag instance on navigation. Preserved the existing editor Table view shortcut and its unsaved-draft confirmation. Personal stars/order remain unchanged by navigation. In phone Custom order, row controls use a second line to keep names readable with the extra action. Passed list-management (correct table scope, unchanged shared data/order, 60 layouts), real mouse/touch list-drag, table/editor draft/navigation, offline-shell and update suites; inspected 320px screenshot. App100/groceries39/CSS25/saved-manager2/worker80. This follow-up remains local with the personal-list client pending owner confirmation of rules publication.

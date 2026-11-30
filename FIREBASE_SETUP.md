@@ -2,7 +2,7 @@
 
 ## Personal Saved-List and View Preferences
 
-Publish the complete current firestore.rules before releasing the new preference-writing client. The rules add owner-only grocery preference documents at listUsers/UID/preferences/grocery-SCOPE, separated by household/environment, and optional main-preference fields extendedDays, completedToday, desktopColumnOrder and editorModes. Grocery documents store personal stars, custom order, saved-list sort, selected store, grouping and aisle-label choice. They never write shared recipes or another user's preferences. Existing clients remain compatible. All 202 demo-emulator rule checks pass; no production writes. Git pushes do not publish these rules. Client release is gated until owner confirmation.
+The owner confirmed publishing the updated Firestore rules from rules-only commit 8f936a8, clearing the personal-preferences client release gate. This is owner confirmation, not independent production-rules verification; no additional publication step is currently required. The rules add owner-only grocery preference documents at listUsers/UID/preferences/grocery-SCOPE, separated by household/environment, and optional main-preference fields extendedDays, completedToday, desktopColumnOrder and editorModes. Grocery documents store personal stars, custom order, saved-list sort, selected store, grouping and aisle-label choice. They never write shared recipes or another user's preferences. Existing clients remain compatible. All 202 demo-emulator rule checks pass; no production writes. Git pushes do not publish rules.
 
 ## Recipe Imports
 
