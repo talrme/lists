@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Shopping Table Category Default
+
+Opening Table view directly from shopping now starts sorted by Grocery category ascending, with existing alphabetical item-name tie breaking. Other opening scopes keep their name-first default; manual column sorting and scope switches retain their behavior. Renamed the table heading and row-accessibility labels from Catalog category to Grocery category, without changing category data or edit scope. Passed grocery-table.cjs (shortcut/reopen default, renamed heading/accessible labels, existing sorts/edits and 60 layouts), five grocery-table pure tests, offline-shell.cjs and updates.cjs. App97/groceries36/catalog-table7/worker77. No production writes or rules/schema changes.
+
 ## Saved-List Column Alignment
 
 Saved-list headings and ingredient rows now share responsive grid tracks, with Item, Quantity, Units and Add by default labels. Quantity/unit/default headings center exactly over their controls; the info button sits beside Add by default in the trailing action track. Count-only units show a blank bordered native-picker field with chevron, removing the ambiguous pencil. Explicit units use the full field width so common labels such as dozen stay on one line on 320px phones. Stored unit:each, No unit menu option, quantities and defaults are unchanged.

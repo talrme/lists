@@ -2,7 +2,7 @@ import {catalogId,categories,initialStores,defaultStore,normalize,suggestions} f
 import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=4';
 import {locationField} from './grocery-location-field.js?v=3';
 import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=4';
-import {catalogTable} from './grocery-catalog-table.js?v=6';
+import {catalogTable} from './grocery-catalog-table.js?v=7';
 import {bindQuantityStepper,wholeQuantityStep} from './grocery-quantity.js?v=1';
 import {unitChoices} from './grocery-units.js?v=2';
 import {aisleImport} from './grocery-aisle-import.js?v=3';
