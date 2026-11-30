@@ -1,5 +1,9 @@
 # Lists: Firebase Setup
 
+## Meal Recipe Ingredient Memory
+
+The meal-recipe client needs optional numeric ingredientsAddedAt on existing household saved lists, bounded to valid timestamps and monotonic on updates. This remembers explicit recipe-to-shopping additions across members/devices without changing recipe ingredients or meal text. Legacy lists remain valid without the field; no collection/index or migration. Publish the complete current firestore.rules before releasing the client. Website publication does not deploy rules; this new release gate is not covered by earlier confirmations.
+
 ## Recently Added Saved Lists
 
 The owner confirmed publishing the complete rules from rules-only commit 7c8b31c, clearing the Recently added client release gate. This is owner confirmation, not independent production-rules verification. The backward-compatible update allows listSort recent in owner-private grocery preferences and optional numeric value.createdAt on household saved lists. Creation time is immutable after creation; legacy lists remain valid without a date and are never backfilled. No new collection or index is needed. All 212 local demo-emulator rule checks pass; no further publication step is required for this release.
