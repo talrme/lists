@@ -148,3 +148,15 @@
 .meal-plan-error{display:block;color:var(--danger);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
 .meal-plan-error:empty{display:none}
 @media(min-width:768px){.meal-plan-row{grid-template-columns:110px minmax(0,1fr)}.meal-plan-entry textarea{font-size:14px}}
+.recipe-import-preview{margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+.recipe-import-preview h3{font-size:16px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.recipe-import-preview>.settings-note{margin:5px 0 10px}
+.recipe-import-preview ul{list-style:none;padding:0;margin:0}
+.recipe-import-preview li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.recipe-import-preview li>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.recipe-import-preview li>span{flex:0 1 90px;text-align:right;overflow-wrap:anywhere}
+.recipe-import-preview strong{font-weight:550}
+.recipe-import-preview small{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.recipe-import-preview li p{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 0;white-space:pre-wrap}
+#grocery-recipe-import>label>textarea{font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;resize:vertical}
+#grocery-recipe-import>[data-recipe-lists]{margin-top:12px;color:var(--accent);min-height:44px}

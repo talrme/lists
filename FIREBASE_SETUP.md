@@ -1,5 +1,9 @@
 # Lists: Firebase Setup
 
+## Recipe Imports
+
+Prepared recipe imports create only ordinary household grocery list records with name, entries and archived:false. Ingredient notes, quantities, units and defaultToAdd use the existing entry format. No new collection, field rule, index, API key or OCR service is needed. Existing revision-checked commands/receipts provide atomic batch saves and offline replay. The actual SDK/demo-emulator test verifies ten imported lists across offline reload and partner sync; no production data is used.
+
 ## Recent Shop Deletion
 
 Prepared a rules-only expansion for household grocery `shop--YYYY-MM-DD` records with `type:'shop'` and `value:{deletedThrough:number}`. It removes a day's purchases through a cutoff from app history/recommendations without changing purchase snapshots, Undo state, shopping items or catalog defaults. Later purchases on that same day remain visible. Cutoffs only advance, ordinary revisions apply, and outsiders/anonymous/nonmember administrators cannot write them. Saved-list deletion uses the already-supported archive flag. No new collection or index is needed.

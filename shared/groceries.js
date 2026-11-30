@@ -6,6 +6,7 @@ import {catalogTable} from './grocery-catalog-table.js?v=5';
 import {bindQuantityStepper,wholeQuantityStep} from './grocery-quantity.js?v=1';
 import {unitChoices} from './grocery-units.js?v=2';
 import {aisleImport} from './grocery-aisle-import.js?v=3';
+import {recipeImport} from './grocery-recipe-import.js?v=1';
 import {aisleDrag} from './grocery-aisle-drag.js?v=1';
 import {categoryNames,categoryField} from './grocery-category-field.js?v=3';
 import {cleanListEntry,listChoices} from './grocery-saved-list.js?v=1';
@@ -202,8 +203,9 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   finally{if(epoch===context()){deleting.delete(key);if(valid())redraw();}}
  }
  function lists(){
-  open('Saved lists',`<div class="grocery-selection-tools"><button class="secondary" id="new-grocery-list">${icon('plus')}New list</button><button class="text-button" id="save-shopping-list" ${active().length?'':'disabled'}>Save current list</button></div><div class="grocery-manager-list" id="grocery-saved-list-rows"></div>`);
+  open('Saved lists',`<div class="grocery-selection-tools"><button class="secondary" id="new-grocery-list">${icon('plus')}New list</button><button class="text-button" id="save-shopping-list" ${active().length?'':'disabled'}>Save current list</button><button type="button" class="text-button" id="import-grocery-recipes">${icon('file-input')}Import recipes</button></div><div class="grocery-manager-list" id="grocery-saved-list-rows"></div>`);
   document.querySelector('#new-grocery-list').onclick=()=>listEditor();document.querySelector('#save-shopping-list').onclick=()=>listEditor({value:{name:'',entries:active().map(row=>row.value)}});
+  document.querySelector('#import-grocery-recipes').onclick=()=>{importer?.dispose();importer=recipeImport({getRows:()=>data.rows,send,readOnly,context,close,confirmAction,ready:()=>!data.loading&&!data.error,onLists:lists});open('Import recipes',importer.node,{focusTitle:false});};
   const container=document.querySelector('#grocery-saved-list-rows'),epoch=context();
   const draw=()=>{if(!container.isConnected||epoch!==context())return;container.innerHTML=saved().map(row=>`<div class="grocery-saved-list"><button data-use-list="${esc(row.id)}"><strong>${esc(row.value.name)}</strong><small>${row.value.entries.length} items</small></button><button class="icon-button" data-edit-list="${esc(row.id)}" aria-label="Edit ${esc(row.value.name)}" title="Edit saved list">${icon('pencil')}</button><button class="icon-button danger" data-delete-list="${esc(row.id)}" aria-label="Delete ${esc(row.value.name)}" title="Delete saved list" ${readOnly()||deleting.has(row.id)?'disabled':''}>${icon('trash-2')}</button></div>`).join('')||'<p class="settings-note">No saved lists yet.</p>';container.querySelectorAll('[data-use-list]').forEach(button=>button.onclick=()=>{const row=data.rows.find(row=>row.id===button.dataset.useList);chooseItems(row.value.name,row.value.entries);});container.querySelectorAll('[data-edit-list]').forEach(button=>button.onclick=()=>listEditor(data.rows.find(row=>row.id===button.dataset.editList)));container.querySelectorAll('[data-delete-list]').forEach(button=>button.onclick=()=>{const row=data.rows.find(row=>row.id===button.dataset.deleteList);if(!row)return;void removeEntry(row.id,{title:'Delete "'+row.value.name+'"?',message:'Delete this saved list for the household? Your shopping items, catalog and purchase history will not change.',command:patch('list',row.key,{archived:true},row.rev),valid:()=>container.isConnected,redraw:draw});});icons();};updatePassive=draw;draw();
  }

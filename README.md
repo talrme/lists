@@ -18,6 +18,26 @@ At quantity one with unit each, shopping rows have no quantity icon. Explicit un
 
 **Saved lists** supports creating, editing, deleting (archiving), adding/removing items and editing quantities/units. A trash button beside each list confirms deletion for the household without changing the shopping list or catalog. Save the current shopping list as a template, or create one from scratch. Select all/none or individual items before adding. Already-listed items remain unchanged unless you allow quantity increases. Shopping-list edits never change saved-list defaults.
 
+**Import recipes:** open **Add from Saved Lists -> Import recipes**, paste the recipe JSON prepared in chat, select **Preview recipes**, then **Import saved lists**. Send recipe photos in the chat first; the website does not upload images or run OCR. Review the preview's quantities, units, preparation notes and optional-by-default pantry staples. Importing creates household saved lists, not shopping items. Use a saved list later to choose ingredients for a shop.
+
+The importer accepts 1-10 recipes, up to 150 ingredients each and 100,000 characters total. Reimporting a matching list name skips it, including previously deleted lists; it never overwrites or revives a list. Existing ingredient names/aliases reuse catalog IDs; ambiguous matches and duplicate ingredients block import for review, without silently summing or converting units. New ingredient names become available through the existing saved-list catalog projection. Existing catalog defaults, shopping quantities and purchase history stay untouched. Imports use the normal revision-checked offline queue and sync to household members. No Firebase setup is needed.
+
+Prepared format (quantity and unit are explicit; category/notes/defaultToAdd are optional, with defaultToAdd true unless specified):
+```json
+{
+  "format": "lists-recipes",
+  "version": 1,
+  "recipes": [{
+    "name": "Example pasta",
+    "ingredients": [
+      {"name": "Pasta", "quantity": 1, "unit": "lb"},
+      {"name": "Butter", "quantity": 0.5, "unit": "cup", "notes": "Melted", "defaultToAdd": false}
+    ]
+  }]
+}
+```
+This imports ingredient lists, not a separate cooking-instructions document. Preserve ingredient preparation details in notes. Convert fractions to decimal numbers for quantity, retaining original wording in notes when useful; clarify illegible photo text before preparing an import instead of inventing amounts.
+
 The saved-list editor uses compact ingredient rows with minus/plus quantity controls, direct decimal entry, a unit picker, a default-to-add checkbox and a remove icon. Changes remain drafts until Save; Cancel discards them. Saved-list ingredients have a **Default to add** checkbox in both the recipe editor and the saved-list table. Leave pantry staples such as butter unchecked to start them unselected when adding the recipe to your shopping list. Other ingredients start selected even if already on the shopping list. The separate increase-quantities option controls whether existing amounts change. Existing items show an “Already in shopping list” note beside their name; the note updates if household shopping changes without resetting your selections. **Select all / Deselect all** and individual checkboxes override the selection for that shop only; they do not change the saved recipe. Defaults belong to each list, not the catalog, so butter can be optional in one recipe and default-on in another. Existing entries without a choice keep the old default-on behavior. Quantity/unit edits preserve the choice; it syncs with the household and works offline. No Firebase rule update or data migration is needed.
 
 **Recent shops** has a confirmed trash button for each day. It removes that shop from visible history and purchase-based recommendations, not from the shopping list or catalog, and does not undo any purchases. A household-synced date/cutoff marker keeps older paged or offline purchases from making the deleted shop reappear. A newer purchase on the same day can form a new shop. Purchase snapshots remain intact internally for safe Undo; deletion does not rewrite them. Both deletion actions use the normal offline queue.
