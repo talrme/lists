@@ -3,7 +3,7 @@ import {catalog} from './grocery-catalog.js?v=2';
 export const groceryDay=at=>dayKey(at,'America/Los_Angeles');
 export function recipeRecentlyAdded(value,at=Date.now()){
  const added=value?.ingredientsAddedAt;if(typeof added!=='number'||!Number.isFinite(added)||added<0)return false;
- const today=groceryDay(at),day=groceryDay(added);return day>=addDays(today,-2)&&day<=today;
+ const today=groceryDay(at),day=groceryDay(added);return day>=addDays(today,-5)&&day<=today;
 }
 export const docId=(type,key)=>type+'--'+key;
 export function quantity(value){const n=Number(value);if(!Number.isFinite(n)||n<=0||n>9999)throw new Error('Choose a quantity above 0 and at most 9,999.');return Math.round(n*1000)/1000;}

@@ -1,5 +1,5 @@
 import {normalize} from './grocery-catalog.js?v=2';
-import {recipeRecentlyAdded} from './grocery-core.js?v=6';
+import {recipeRecentlyAdded} from './grocery-core.js?v=7';
 import {listChoices} from './grocery-saved-list.js?v=1';
 
 export function mealRecipes(rows){

@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Six-Day Ingredient Window
+
+Extended recipe ingredient-add suppression to six Pacific calendar dates (today plus five previous dates), using the same shared timestamp in both the meal UI and transactional reducer. Existing current-item coverage and concurrent/delayed-command protections remain. Single/multiple recipe actions now end with an ellipsis, and a tooltip says Choose ingredients before adding. Clicking still opens the existing selection preview; Cancel never stamps or adds.
+
+Passed 141 pure tests with six-day boundaries/DST and day-six reducer no-op checks, meal-recipes browser checks (sixth date hidden, next date available, ellipsis/preview/Cancel, 60 layouts), existing meal-plan (60 layouts), staples (60 layouts), offline-shell and guarded updates. No schema/rules changes or production data writes. App105/groceries44/core7/store7/firebase grocery8/meal-plan7/meal-recipes2/guide43/worker85.
+
 ## Staples Builder
 
 Added Saved lists -> Build staples with Weekly staples and Stock-up list name/source presets. These remain ordinary shared saved lists, with no special inventory schema or automatic creation/population. The normal editor also has a collapsed Add from purchases browser. Sources are frequent purchases (>=3 distinct days among the last ten loaded shops), recent shops, specific recent dates and the catalog, with alias search and pagination. Latest purchase quantity/unit/notes are copied once for review, never summed or converted. Deleted shops, undone purchases and archived catalog items are excluded; valid legacy purchase-only items remain usable. Quick-adds are draft-only, skip existing canonical IDs without increasing, preserve quantity/unit/default edits and retain ordinary 150-item/Save/Cancel/revision/offline behavior. Custom names survive preset switches; search Enter cannot accidentally Save. No new queries, rules, backend fields, migrations or real-data population.

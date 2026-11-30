@@ -2,7 +2,7 @@ import {dayKey,addDays,validDay} from './core.js?v=organizer1';
 import {docId} from './grocery-core.js?v=4';
 import {normalize} from './grocery-catalog.js?v=2';
 import {esc} from './task-fields.js?v=organizer1';
-import {mealRecipes,mealRecipeMatches,mealRecipeLine,recipeIngredientsCovered} from './meal-recipes.js?v=1';
+import {mealRecipes,mealRecipeMatches,mealRecipeLine,recipeIngredientsCovered} from './meal-recipes.js?v=2';
 
 export function mealDays(start=dayKey(),previous=0){
  if(!validDay(start)||!Number.isSafeInteger(previous)||previous<0)throw new Error('Choose a valid meal date and previous-day count.');
@@ -26,7 +26,7 @@ export function createMealPlan({host,send,readOnly,context,notify,onRecipe=()=>{
  function fit(input){if(!input.getClientRects().length)return;input.style.height='auto';input.style.height=Math.max(44,input.scrollHeight)+'px';}
  function recipeActions(entry){
   const matches=mealRecipeMatches(entry.input.value,allRows).filter(recipe=>!recipeIngredientsCovered(recipe,allRows));
-  const markup=matches.map(recipe=>`<button type="button" class="text-button" data-meal-recipe="${esc(recipe.id)}" aria-label="Add ingredients for ${esc(recipe.value.name)}" ${readOnly()?'disabled':''}><i data-lucide="list-plus" aria-hidden="true"></i><span>${matches.length===1?'Add ingredients to list':esc(recipe.value.name)+' ingredients'}</span></button>`).join('');
+  const markup=matches.map(recipe=>`<button type="button" class="text-button" data-meal-recipe="${esc(recipe.id)}" aria-label="Add ingredients for ${esc(recipe.value.name)}..." title="Choose ingredients before adding" ${readOnly()?'disabled':''}><i data-lucide="list-plus" aria-hidden="true"></i><span>${matches.length===1?'Add ingredients to list...':esc(recipe.value.name)+' ingredients...'}</span></button>`).join('');
   if(entry.actionsMarkup!==markup){entry.actionsMarkup=markup;entry.actions.innerHTML=markup;window.lucide?.createIcons({attrs:{'stroke-width':1.8}});}
  }
  function recipePicker(entry){

@@ -1,5 +1,5 @@
 import {catalogId,categories,initialStores,defaultStore,normalize,suggestions} from './grocery-catalog.js?v=2';
-import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=6';
+import {activeId,cleanItem,inputQuantity,docId,groupedPurchases,frequentItems,visiblePurchases,hideShopCommand} from './grocery-core.js?v=7';
 import {locationField} from './grocery-location-field.js?v=3';
 import {catalogEdit,catalogItems} from './grocery-catalog-edit.js?v=4';
 import {catalogTable} from './grocery-catalog-table.js?v=7';
@@ -18,7 +18,7 @@ import {esc} from './task-fields.js?v=organizer1';
 import {dayKey} from './core.js?v=organizer1';
 import {activityControls,activityInPeriod,activityOrder,activityStamp} from './activity-history.js?v=1';
 import {completionPress} from './completion-press.js?v=1';
-import {createMealPlan} from './meal-plan.js?v=6';
+import {createMealPlan} from './meal-plan.js?v=7';
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const icons=()=>window.lucide?.createIcons({attrs:{'stroke-width':1.8}});
 const options=(values,current,label=value=>value)=>values.map(value=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(label(value))}</option>`).join('');
