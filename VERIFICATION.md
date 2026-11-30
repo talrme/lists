@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Personal Preferences Rules Preparation
+
+Rules-only preparation for scoped owner-private grocery stars/order/sort/store/grouping/aisle preferences and optional account-synced logical view choices (extended day count, completed visibility, editor modes, desktop column order). 202 actual local demo-emulator checks pass, including malformed values, duplicate/oversize order bounds, anonymous/partner denial and no admin write bypass. Existing clients retain their existing field permissions. No production writes; client release remains gated on owner rules publication confirmation.
+
 ## Import Completion and Menu Access
 
 Import recipes is now the final grocery action in the hamburger menu, below Recent shops, and no longer appears in grocery Advanced settings or saved-list actions. After the normal durable local save resolves, the importer clears saving/draft guards, permits closing, closes automatically, and shows a count-specific imported/Saved on this device notice through existing notifications. It does not claim server acknowledgement. Removed the ambiguous disabled completion form and View saved lists button. Failed saves retain pasted data and the retry path; pending saves still block close, and stale context/DOM callbacks cannot close a newer view.

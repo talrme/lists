@@ -74,12 +74,24 @@ service cloud.firestore {
       match /preferences/{id} {
         allow read: if googleAccount() && (request.auth.uid == uid || administrator());
         allow create, update: if googleAccount() && request.auth.uid == uid && id == 'main'
-          && request.resource.data.keys().hasOnly(['style','palette','showSomeday','audiences','todayOrder','updatedAt'])
+          && request.resource.data.keys().hasOnly(['style','palette','showSomeday','audiences','todayOrder','extendedDays','completedToday','desktopColumnOrder','editorModes','updatedAt'])
           && request.resource.data.get('style', 1) in [1,7,4,8,9]
           && request.resource.data.get('palette', 'original') in ['original','garden','cherry','night']
           && request.resource.data.get('showSomeday', false) is bool
           && request.resource.data.get('audiences', {}) is map
           && request.resource.data.get('audiences', {}).keys().hasOnly(['todo','grocery','movies','other'])
+          && request.resource.data.get('extendedDays', 5) is int && request.resource.data.get('extendedDays', 5) >= 1 && request.resource.data.get('extendedDays', 5) <= 10
+          && request.resource.data.get('completedToday', true) is bool
+          && request.resource.data.get('desktopColumnOrder', []) is list
+          && request.resource.data.get('desktopColumnOrder', []).size() <= 5
+          && request.resource.data.get('desktopColumnOrder', []).toSet().size() == request.resource.data.get('desktopColumnOrder', []).size()
+          && request.resource.data.get('desktopColumnOrder', []).hasOnly(['today','upcoming','waiting','later','someday'])
+          && request.resource.data.get('editorModes', {}) is map
+          && request.resource.data.get('editorModes', {}).keys().hasOnly(['todo','grocery','movies','other'])
+          && request.resource.data.get('editorModes', {}).get('todo', 'modal') in ['modal','inline']
+          && request.resource.data.get('editorModes', {}).get('grocery', 'modal') in ['modal','inline']
+          && request.resource.data.get('editorModes', {}).get('movies', 'modal') in ['modal','inline']
+          && request.resource.data.get('editorModes', {}).get('other', 'modal') in ['modal','inline']
           && (!('todayOrder' in request.resource.data) || (
             request.resource.data.todayOrder is map
             && request.resource.data.todayOrder.keys().hasAll(['scope','day','ids'])
@@ -88,6 +100,20 @@ service cloud.firestore {
             && request.resource.data.todayOrder.day is string && request.resource.data.todayOrder.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
             && request.resource.data.todayOrder.ids is list && request.resource.data.todayOrder.ids.size() <= 2000
             && request.resource.data.todayOrder.ids.toSet().size() == request.resource.data.todayOrder.ids.size()))
+          && request.resource.data.updatedAt == request.time;
+        allow create, update: if googleAccount() && request.auth.uid == uid && id.matches('^grocery-[a-zA-Z0-9-]{1,340}$')
+          && request.resource.data.keys().hasAll(['space','environment','updatedAt'])
+          && request.resource.data.keys().hasOnly(['space','environment','starred','order','listSort','storeId','groupBy','showAisles','updatedAt'])
+          && request.resource.data.space is string && request.resource.data.space.matches('^[a-zA-Z0-9-]{1,160}$')
+          && request.resource.data.environment is string && request.resource.data.environment.matches('^[a-zA-Z0-9-]{1,160}$')
+          && request.resource.data.get('starred', []) is list && request.resource.data.get('starred', []).size() <= 1000
+          && request.resource.data.get('starred', []).toSet().size() == request.resource.data.get('starred', []).size()
+          && request.resource.data.get('order', []) is list && request.resource.data.get('order', []).size() <= 2000
+          && request.resource.data.get('order', []).toSet().size() == request.resource.data.get('order', []).size()
+          && request.resource.data.get('listSort', 'starred') in ['starred','name','custom']
+          && request.resource.data.get('storeId', '') is string && request.resource.data.get('storeId', '').size() <= 160
+          && request.resource.data.get('groupBy', 'category') in ['category','store']
+          && request.resource.data.get('showAisles', true) is bool
           && request.resource.data.updatedAt == request.time;
         allow delete: if false;
       }

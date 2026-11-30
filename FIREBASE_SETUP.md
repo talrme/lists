@@ -1,5 +1,9 @@
 # Lists: Firebase Setup
 
+## Personal Saved-List and View Preferences
+
+Publish the complete current firestore.rules before releasing the new preference-writing client. The rules add owner-only grocery preference documents at listUsers/UID/preferences/grocery-SCOPE, separated by household/environment, and optional main-preference fields extendedDays, completedToday, desktopColumnOrder and editorModes. Grocery documents store personal stars, custom order, saved-list sort, selected store, grouping and aisle-label choice. They never write shared recipes or another user's preferences. Existing clients remain compatible. All 202 demo-emulator rule checks pass; no production writes. Git pushes do not publish these rules. Client release is gated until owner confirmation.
+
 ## Recipe Imports
 
 Prepared recipe imports create only ordinary household grocery list records with name, entries and archived:false. Ingredient notes, quantities, units and defaultToAdd use the existing entry format. No new collection, field rule, index, API key or OCR service is needed. Existing revision-checked commands/receipts provide atomic batch saves and offline replay. The actual SDK/demo-emulator test verifies ten imported lists across offline reload and partner sync; no production data is used.
