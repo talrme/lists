@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Recently Added Rules Preparation
+
+Prepared optional immutable numeric value.createdAt for saved lists, preserving undated legacy compatibility and forbidding edit/backfill/removal, plus recent as an allowed owner-private listSort value. The timestamp-writing/recent-sort client remains unreleased until owner publication confirmation. No new collection/index or production data mutation.
+
 ## Saved-List Catalog Suggestions
 
 Replaced the browser-native saved-list datalist with a scoped in-app combobox/listbox. Focusing or tapping Find or add item browses active loaded catalog choices; typing searches names/aliases and shows category labels. Keyboard arrows/Enter, Escape/Tab, IME guards, focus/outside-widget dismissal and phone taps work without fetching extra data. Picks use current catalog IDs, quantities, units, categories, locations and notes. Manual new items still work; same-ID/unit additions increment only the recipe draft, preserving quantity/default-checkbox edits, and additions respect bounds. Save/Cancel semantics, catalog/shopping data and permissions remain unchanged.

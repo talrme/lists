@@ -1,5 +1,9 @@
 # Lists: Firebase Setup
 
+## Recently Added Saved Lists
+
+The next client needs a small backward-compatible rules update: allow listSort recent in owner-private grocery preferences and optional numeric value.createdAt on household saved lists. Creation time is immutable after creation; legacy lists remain valid without a date and are never backfilled. No new collection or index is needed. Publish the complete current firestore.rules before releasing this client. The previously confirmed personal-preference rules remain in place; this is a separate release gate.
+
 ## Personal Saved-List and View Preferences
 
 The owner confirmed publishing the updated Firestore rules from rules-only commit 8f936a8, clearing the personal-preferences client release gate. This is owner confirmation, not independent production-rules verification; no additional publication step is currently required. The rules add owner-only grocery preference documents at listUsers/UID/preferences/grocery-SCOPE, separated by household/environment, and optional main-preference fields extendedDays, completedToday, desktopColumnOrder and editorModes. Grocery documents store personal stars, custom order, saved-list sort, selected store, grouping and aisle-label choice. They never write shared recipes or another user's preferences. Existing clients remain compatible. All 202 demo-emulator rule checks pass; no production writes. Git pushes do not publish rules.
