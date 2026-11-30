@@ -1,5 +1,9 @@
 # Verification — November 29, 2026
 
+## Saved-List Help and Optional Units
+
+Renamed the editor checkbox heading to Add by default with a touch/keyboard info button revealing one sentence. Count-only entries now display a pencil/native unit picker rather than each; selecting No unit restores unit:each without a migration. Explicit/custom units remain visible, and changing the native select updates only its label without redrawing drafts. Saved-list workflow passes help toggle, default retention, unit/no-unit choices, decimal steps and 320/390/1280px alignment. App93/groceries32/CSS21/worker73; no schema/rules changes or production writes.
+
 ## Prepared Recipe Imports
 
 Added Saved lists -> Import recipes with paste/preview/save, ingredient quantity/unit/category/notes/default-to-add review and existing-name skip labels. Strict bounded JSON rejects ambiguous catalog matches, unknown fields, duplicates and malformed quantities without partial writes or silent truncation. Deterministic create-only list keys and expected revisions protect existing/archived lists and concurrent imports. No shopping/catalog/history mutation; new ingredients use the existing saved-list catalog projection. Browser tests cover dirty-close confirmation, input invalidation, changed-preview re-review, exact snapshots/defaults, reimport skip, scope reset and 60 phone/desktop/theme layouts. Actual SDK/demo-emulator tests passed a ten-list offline import, cold reload, reconnect and partner/server readback of quantities, multiline notes and optional defaults, with unchanged catalog defaults and shopping. App92/groceries31/CSS20/guide36/worker72. No rules/schema changes, image uploads, OCR credentials or production writes.
