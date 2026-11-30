@@ -79,20 +79,24 @@
 .catalog-table-add>button{color:var(--accent)}
 .grocery-saved-form>.grocery-form-top{display:none}
 .grocery-saved-form>.field:first-of-type{margin-top:0}
-.saved-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--muted)}
-.saved-edit-heading>span:last-child{padding-right:34px;font-size:11px}
-.saved-default-heading{display:flex;align-items:center;gap:3px}
-.saved-default-heading>.icon-button{width:30px;height:36px;color:var(--muted)}
-.saved-default-heading svg{width:15px;height:15px}
+.grocery-saved-form{--saved-columns:minmax(0,1fr) 104px 66px 66px 32px;--saved-gap:6px}
+.saved-edit-heading,.saved-edit-row{display:grid;grid-template-columns:var(--saved-columns);gap:var(--saved-gap);align-items:center}
+.saved-edit-heading{margin:22px 0 4px;font-size:11px;line-height:1.3;color:var(--muted);min-height:44px}
+.saved-edit-heading>span{text-align:center;min-width:0;overflow-wrap:anywhere}
+.saved-edit-heading>span:first-child{text-align:left}
+.saved-default-heading{display:block}
+.saved-edit-heading>.icon-button{width:32px;min-width:0;height:44px;padding:0;color:var(--muted)}
+.saved-edit-heading svg{width:15px;height:15px}
 #saved-default-help{margin:0 0 10px;max-width:45ch}
-.saved-unit-choice{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;cursor:pointer;border-radius:5px}
+.saved-unit-choice{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:4px}
 .saved-unit-choice:hover{background:var(--soft)}
 .saved-unit-choice:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .saved-unit-choice:has(:disabled){opacity:.5;cursor:default}
-.saved-unit-choice>span{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;max-width:100%;font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+.saved-unit-choice>span{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;max-width:100%;font-size:12px;overflow-wrap:anywhere;color:var(--ink)}
+.saved-unit-choice svg{margin-left:auto;color:var(--muted)}
 .saved-unit-choice svg{width:14px;height:14px;flex-shrink:0}
 .saved-edit-row .saved-unit-choice>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:inherit}
-.saved-edit-row{grid-template-columns:minmax(0,1fr) 104px 66px 32px 32px;gap:6px;min-height:62px;margin:0;border-bottom:1px solid var(--line)}
+.saved-edit-row{min-height:62px;margin:0;border-bottom:1px solid var(--line)}
 .saved-entry-name{font-size:14px;line-height:1.4;padding:10px 0;min-width:0;overflow-wrap:anywhere}
 .saved-quantity-stepper{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;background:var(--bg);border-radius:5px;min-width:0}
 .saved-quantity-stepper>button{display:grid;place-items:center;min-height:44px;padding:0;color:var(--accent)}
@@ -107,7 +111,7 @@
 .saved-entry-remove svg{width:16px;height:16px}
 .saved-add-tools{background:var(--bg);border-radius:5px;padding-right:3px}
 .saved-add-tools>.icon-button{color:var(--accent);flex-shrink:0}
-@media(max-width:480px){.saved-edit-row{grid-template-columns:minmax(0,1fr) 88px 59px 26px 26px;gap:3px}.saved-quantity-stepper{grid-template-columns:26px minmax(0,1fr) 26px}.saved-edit-row .icon-button{width:26px;min-width:26px}.saved-entry-name{font-size:13px}.saved-edit-row>select{font-size:12px}.saved-edit-heading>span:last-child{padding-right:29px}}
+@media(max-width:480px){.grocery-saved-form{--saved-columns:minmax(0,1fr) 80px 46px 52px 26px;--saved-gap:2px}.saved-quantity-stepper{grid-template-columns:24px minmax(0,1fr) 24px}.saved-edit-row .icon-button,.saved-edit-heading>.icon-button{width:26px;min-width:26px}.saved-entry-name{font-size:13px}.saved-edit-row>select{font-size:12px}.saved-edit-heading{font-size:10px}}
 .grocery-pick-list>label>span{min-width:0;flex:1;overflow-wrap:anywhere}
 .grocery-pick-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;line-height:1.45}
 .grocery-pick-title>.grocery-pick-existing{display:inline;margin:0;font-size:11px;color:var(--muted)}

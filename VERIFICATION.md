@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Saved-List Column Alignment
+
+Saved-list headings and ingredient rows now share responsive grid tracks, with Item, Quantity, Units and Add by default labels. Quantity/unit/default headings center exactly over their controls; the info button sits beside Add by default in the trailing action track. Count-only units show a blank bordered native-picker field with chevron, removing the ambiguous pencil. Explicit units use the full field width so common labels such as dozen stay on one line on 320px phones. Stored unit:each, No unit menu option, quantities and defaults are unchanged.
+
+Passed grocery-saved-defaults.cjs with exact header/control horizontal-center checks at 320/390/1280px, unit choices, info toggle, quantity stepping, default drafts, Save/Cancel and refresh. Inspected phone and desktop screenshots. groceries.cjs passes 80 layouts; grocery-table.cjs passes 60 layouts including saved-list shortcut/draft guards; offline-shell.cjs and updates.cjs pass. App96/groceries35/CSS23/worker76. No data/rules/schema changes or production writes.
+
 ## Deleted Recipe Reimport and Advanced Settings
 
 Explicit recipe imports now restore archived matching lists under their original ID/key with the pasted ingredients and archived revision guard. Active name/reserved-key matches still skip and take precedence over archived duplicates. Preview labels restorations and changed fingerprints still require another review; repeated imports do not overwrite active lists. Moved the importer out of Add from Saved Lists into Settings -> Groceries settings -> collapsed Advanced. Guide and import documentation match the new route.
