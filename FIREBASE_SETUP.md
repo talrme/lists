@@ -2,7 +2,7 @@
 
 ## Meal Recipe Ingredient Memory
 
-The meal-recipe client needs optional numeric ingredientsAddedAt on existing household saved lists, bounded to valid timestamps and monotonic on updates. This remembers explicit recipe-to-shopping additions across members/devices without changing recipe ingredients or meal text. Legacy lists remain valid without the field; no collection/index or migration. Publish the complete current firestore.rules before releasing the client. Website publication does not deploy rules; this new release gate is not covered by earlier confirmations.
+The owner confirmed publishing the complete rules from rules-only commit f5b505b, clearing the meal-recipe client release gate. This is owner confirmation, not independent production-rules verification. The update permits optional numeric ingredientsAddedAt on existing household saved lists, bounded to valid timestamps and monotonic on updates. It remembers explicit recipe-to-shopping additions across members/devices without changing recipe ingredients or meal text. Legacy lists remain valid without the field; no collection/index or migration. All 224 local demo-emulator checks pass. Website pushes do not publish rules.
 
 ## Recently Added Saved Lists
 

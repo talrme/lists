@@ -1,6 +1,10 @@
-import {dayKey} from './core.js?v=organizer1';
+import {dayKey,addDays} from './core.js?v=organizer1';
 import {catalog} from './grocery-catalog.js?v=2';
 export const groceryDay=at=>dayKey(at,'America/Los_Angeles');
+export function recipeRecentlyAdded(value,at=Date.now()){
+ const added=value?.ingredientsAddedAt;if(typeof added!=='number'||!Number.isFinite(added)||added<0)return false;
+ const today=groceryDay(at),day=groceryDay(added);return day>=addDays(today,-2)&&day<=today;
+}
 export const docId=(type,key)=>type+'--'+key;
 export function quantity(value){const n=Number(value);if(!Number.isFinite(n)||n<=0||n>9999)throw new Error('Choose a quantity above 0 and at most 9,999.');return Math.round(n*1000)/1000;}
 export const inputQuantity=value=>quantity(value==null||String(value).trim()===''||Number(value)===0?1:value);
@@ -12,13 +16,21 @@ export function activeId(item){return docId('item',item.catalogId);}
 export function refsFor(command){
  if(command.action==='hide-shop')return [['groceries',docId('shop',command.day)]];
  if(command.action==='purchase'||command.action==='undo')return [['groceries',command.itemId],['groceryPurchases',command.purchaseId],...(command.action==='purchase'&&command.rememberDefaults?[['groceries',docId('catalog',command.itemId.slice(6))]]:[])];
- const ids=command.rows.flatMap(row=>[row.id,...(command.rememberDefaults&&row.id.startsWith('item--')&&row.value?.active!==false?[docId('catalog',row.id.slice(6))]:[])]);
+ const ids=command.rows.flatMap(row=>[row.id,...(command.rememberDefaults&&row.id.startsWith('item--')&&row.value?.active!==false?[docId('catalog',row.id.slice(6))]:[])]);if(command.recipe)ids.push(command.recipe.id);
  return [...new Set(ids)].map(id=>['groceries',id]);
 }
 // The same reducer powers durable offline previews and retry-safe server transactions.
 export function reduceCommand(values,command,{reconcile=false}={}){
  const next=structuredClone(values),touched=new Set(),get=(collection,id)=>next.find(row=>row.collection===collection&&row.id===id),put=(collection,id,data)=>{touched.add(collection+'/'+id);const index=next.findIndex(row=>row.collection===collection&&row.id===id);const value={collection,id,...data};if(index<0)next.push(value);else next[index]=value;};
  const update=(collection,id,patch)=>{const old=get(collection,id);put(collection,id,{...old,...patch,rev:(old?.rev||0)+1});};
+ let recipe;
+ if(command.recipe){
+  recipe=get('groceries',command.recipe.id);
+  if(command.action!=='write'||!recipe||recipe.type!=='list'||recipe.value.archived||!command.rows.length||!Number.isFinite(command.at)||command.at<0||command.at>8640000000000000)throw Error('This recipe is no longer available. Reopen it before adding ingredients.');
+  // Concurrent or delayed meal shortcuts must not add a second batch after a newer add.
+  if(command.recipe.skipRecent&&(recipe.value.ingredientsAddedAt>=command.at||recipeRecentlyAdded(recipe.value,command.at)))return [];
+  if(recipe.rev!==command.recipe.rev)throw Error('This recipe changed. Reopen it before adding ingredients.');
+ }
  if(command.action==='purchase'){
   const item=get('groceries',command.itemId);if(!item?.value.active){if(reconcile)return [];throw new Error('This item was already purchased or removed.');}
   update('groceries',item.id,{type:'item',key:item.key,value:{...item.value,active:false}});
@@ -48,6 +60,7 @@ export function reduceCommand(values,command,{reconcile=false}={}){
    update('groceries',row.id,{type:row.type,key:row.key,value:{...value,...patch}});
   }
  }
+ if(recipe)update('groceries',recipe.id,{value:{...recipe.value,ingredientsAddedAt:Math.max(recipe.value.ingredientsAddedAt||0,command.at)}});
  if(command.rememberDefaults&&['write','purchase'].includes(command.action)){
   for(const path of [...touched]){
    const item=next.find(row=>row.collection+'/'+row.id===path);if(item?.type!=='item'||!item.value.active&&command.action!=='purchase')continue;

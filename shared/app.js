@@ -1,6 +1,6 @@
 import {config} from '../config.js?v=lists-95c4f';
 import {dayKey,addDays,taskDraft,schedule,inView,shortDate,taskDay,taskOrder,insertionOrder,creationOrder,assignedTo,unassigned,candidateTasks,dateTiming} from './core.js?v=organizer1';
-import {createGroceries} from './groceries.js?v=41';
+import {createGroceries} from './groceries.js?v=42';
 import {openAsanaReview} from './asana-review.js?v=1';
 import {openAsanaImport} from './asana-import.js?v=1';
 import {isAdministrator} from './households.js?v=sharing2';
@@ -10,7 +10,7 @@ import {labels as effectLabels,presets as animationPresets,restore as restoreAni
 import {taskGestures} from './gestures.js?v=10';
 import {completionPress as bindCompletionPress} from './completion-press.js?v=1';
 import {createNotices} from './notices.js?v=4';
-import {guideMarkup} from './guide.js?v=40';
+import {guideMarkup} from './guide.js?v=41';
 import {setupUpdates} from './updates.js?v=6';
 import {drawerSwipe,modalViewport} from './mobile-ui.js?v=2';
 import {selectedTask,normalizeSelection} from './visibility.js?v=1';
@@ -797,7 +797,7 @@ async function start(){
   if(!config.firebase){gate('Google sign-in is not connected yet.',`<a class="text-link" href="FIREBASE_SETUP.md">Firebase setup instructions</a>`);return;}
   gate('Connecting securely…');
   try{
-    const {connectFirebase}=await import('./firebase.js?v=grocery6');
+    const {connectFirebase}=await import('./firebase.js?v=grocery7');
     store=await connectFirebase(config,{
       tasks:onTasks,status,sync:syncStatus,daily:receiveDaily,groceries(value){grocery?.receive(value);},organizer(value){preferencesReady=value.preferencesReady!==false;tags=value.tags;applyAccountSettings(value.settings);grocery?.receivePreferences(value.grocerySettings,value.groceryPreferencesReady===true);},
       refreshDaily(){pickedDay='';if(ready)void dailyPick();},

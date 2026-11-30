@@ -1,5 +1,15 @@
 # Verification — November 29, 2026
 
+## Meal Recipes and Ingredient Memory
+
+Added current-line recipe autocomplete to meal text, using active nonempty saved lists and excluding ambiguous duplicate normalized names. Mouse/touch and arrows/Enter select without adding groceries; plain unselected Enter still moves dates, Shift+Enter/IME remain native. Selection replaces only its original line, including touch after autosave/blur, without disturbing other lines. Exact whole-line matches expose the normal ingredient preview with existing pantry defaults, Cancel and opt-in quantity increases.
+
+Confirmed additions from meals or Saved Lists stamp shared monotonic value.ingredientsAddedAt on the source list atomically with shopping/catalog defaults, preserving ingredient snapshots/createdAt. Source revision/archive checks reject stale previews without adding items. Meal commands skip recent/newer uses before revision validation to avoid concurrent/delayed offline double adds. Shortcuts hide through today plus two previous Pacific dates, even after purchasing, or while all default ingredients have adequate active same-unit quantities. Memory expires for a later shop, optional-only recipes are not vacuously covered, and no quantities are converted or provenance inferred from updatedAt. No migration/new collection/index/listener. The owner confirmed publishing rules-only f5b505b; this is not independent production-rules verification.
+
+Passed 138 pure tests and 224 local security-rule checks. New meal-recipes browser suite covers keyboard/touch/IME/multiline selection, pantry defaults, no implicit groceries, Cancel, atomic source/item updates, Saved Lists entry, purchase/reload/expiry, current-item inference, stale recipe and readonly/reset guards, plus 60 layouts. Existing meal-plan (60 layouts), saved defaults, list management (60), groceries (80), table (60), recipe imports (60), refresh-navigation, guide (60), offline-shell and guarded updates passed. Actual Firebase SDK/demo-emulator admin.cjs passed recipe-to-shopping offline cold reload, partner suppression and server readback of ingredient memory/item quantities/defaults/creation time, alongside existing sync/privacy regressions. Phone/desktop screenshots inspected. Synthetic data only; no production data writes or physical-device claims.
+
+App103/groceries42/meal-plan6/meal-recipes1/grocery core6/store6/firebase grocery7/grocery CSS28/guide41/worker83.
+
 ## Compact Saved Lists and Recently Added
 
 The owner confirmed publishing rules-only commit 7c8b31c, clearing the immutable saved-list creation time/recent-sort client gate. This is owner confirmation, not independent production-rules verification. Recently added uses original command creation time, descending; undated legacy lists follow alphabetically without backfill or updatedAt guesses. Editing/archive/restore retains the original date. Personal sort continues through the scoped account preference queue.
