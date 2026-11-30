@@ -33,7 +33,7 @@ export function readRecipePlan(source){
 export function prepareRecipePlan(source,rows){
  const plan=readRecipePlan(source),items=catalogItems(rows),errors=[],recipes=[],changes=[];
  for(const recipe of plan.recipes){
-  const name=recipe.name.trim(),normalized=normalize(name),key='recipe-'+catalogId(name).slice(2),id=docId('list',key),existing=rows.find(row=>row.type==='list'&&(normalize(row.value.name)===normalized||row.id===id)),entries=[],seen=new Set(),details=[];
+  const name=recipe.name.trim(),normalized=normalize(name),key='recipe-'+catalogId(name).slice(2),id=docId('list',key),matches=rows.filter(row=>row.type==='list'&&(normalize(row.value.name)===normalized||row.id===id)),existing=matches.find(row=>!row.value.archived)||matches.find(row=>row.id===id)||matches[0],restore=!!existing?.value.archived,entries=[],seen=new Set(),details=[];
   for(const [index,item]of recipe.ingredients.entries()){
    const matches=items.filter(known=>item.catalogId?known.id===item.catalogId:[known.name,...(known.aliases||[])].some(alias=>normalize(alias)===normalize(item.name)));
    const known=matches.length===1?matches[0]:null;
@@ -43,9 +43,9 @@ export function prepareRecipePlan(source,rows){
    if(seen.has(itemId)){errors.push(name+': '+item.name+' appears more than once. Combine it into one ingredient, keeping preparation details in notes.');continue;}seen.add(itemId);
    try{const entry=cleanListEntry({name:known?.name||item.name.trim(),catalogId:itemId,category:item.category?.trim()||known?.category||'Other',quantity:item.quantity??1,unit:item.unit?.trim()||'each',notes:item.notes||'',locations:known?.locations||{},defaultToAdd:item.defaultToAdd!==false});entries.push(entry);details.push({entry,matched:!!known,archived:!!known?.archived});}catch(error){errors.push(name+', ingredient '+(index+1)+': '+error.message);}
   }
-  const status=existing?(existing.value.archived?'Previously deleted - skipped':'Already saved - skipped'):'New saved list';
-  recipes.push({name,status,existing:!!existing,details});
-  if(!existing)changes.push({id,key,type:'list',kind:'patch',expectedRev:0,value:{name,entries,archived:false}});
+  const status=restore?'Restore deleted saved list':existing?'Already saved - skipped':'New saved list';
+  recipes.push({name,status,existing:!!existing,restore,details});
+  if(!existing||restore)changes.push({id:existing?.id||id,key:existing?.key||key,type:'list',kind:'patch',expectedRev:existing?.rev||0,value:{name,entries,archived:false}});
  }
  const result={recipes,errors,command:errors.length||!changes.length?null:{action:'write',rows:changes}};
  return {...result,fingerprint:JSON.stringify(result)};

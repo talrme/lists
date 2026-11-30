@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Deleted Recipe Reimport and Advanced Settings
+
+Explicit recipe imports now restore archived matching lists under their original ID/key with the pasted ingredients and archived revision guard. Active name/reserved-key matches still skip and take precedence over archived duplicates. Preview labels restorations and changed fingerprints still require another review; repeated imports do not overwrite active lists. Moved the importer out of Add from Saved Lists into Settings -> Groceries settings -> collapsed Advanced. Guide and import documentation match the new route.
+
+Passed 128 pure tests; grocery-recipe-import.cjs covers settings navigation, absence from saved-list actions, delete/reload/reimport with new quantities, restored defaults, no duplicate list, active-list skip, changed-preview/reset guards and 60 layouts. Actual SDK/local demo-emulator admin.cjs restores one deleted recipe offline while skipping nine active recipes, cold-reloads, reconnects and verifies the original ID/notes/defaults on partner server readback. Grocery view-options (60 layouts), offline-shell and update suites pass. Inspected phone Advanced-settings screenshot and importer preview. App95/groceries34/guide37/recipe-import2/recipe-plan2/worker75. No production writes or schema/rules changes.
+
 ## Catalog Actions and Table Shortcuts
 
 All items now has pencil/classic-editor and confirmed trash actions per row. catalogDelete archives the catalog override, deactivates matching shopping records and removes every occurrence from loaded saved lists (including archived lists) in one expectedRev-guarded receipt-backed command. Past purchases remain unchanged; advancing inactive item revisions prevents stale purchase Undo. Concurrent new lists are not a server-enforced cascade. Shopping and existing saved-list editors have scoped Table view shortcuts; unsaved saved-list drafts require discard confirmation. Toolbar uses aligned desktop tracks and two phone rows.

@@ -29,6 +29,7 @@ async function scheduleView(page,view){
 async function menuAction(page,action){
  await page.locator('#open-menu').click();await page.locator(`#navigation-drawer [data-menu-action=${action}]`).click();await page.locator('#navigation-drawer').waitFor({state:'hidden'});
 }
+async function recipeImport(page){await menuAction(page,'settings');await page.locator('[data-grocery-advanced]>summary').click();await page.locator('#import-grocery-recipes').click();await page.locator('#grocery-recipe-import').waitFor();}
 async function groceryAction(page,action,view){await page.locator('#open-menu').click();await page.locator(`#grocery-menu [data-grocery-action=${action}]`).click();await page.locator('#navigation-drawer').waitFor({state:'hidden'});if(action==='catalog'&&view==='list')await page.locator('[data-table-list]').click();}
 async function editorMode(page,mode){
   await menuAction(page,'settings');await section(page,'list-settings');await page.locator(`[data-editor-mode=${mode}]`).click();await page.getByRole('button',{name:'Done',exact:true}).click();
@@ -57,4 +58,4 @@ async function mockBackend(page,base){
     }
   `}));
 }
-module.exports={dismissNotice,days,quickActions,section,options,assign,add,scope,scheduleView,editorMode,extended,menuAction,groceryAction,move,mockBackend};
+module.exports={dismissNotice,days,quickActions,section,options,assign,add,scope,scheduleView,editorMode,extended,menuAction,groceryAction,recipeImport,move,mockBackend};

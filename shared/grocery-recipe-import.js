@@ -1,4 +1,4 @@
-import {prepareRecipePlan} from './grocery-recipe-plan.js?v=1';
+import {prepareRecipePlan} from './grocery-recipe-plan.js?v=2';
 import {esc} from './task-fields.js?v=organizer1';
 
 export function recipeImport({getRows,send,readOnly,context,close,confirmAction,ready,onLists}){
@@ -12,7 +12,7 @@ export function recipeImport({getRows,send,readOnly,context,close,confirmAction,
  function show(result){
   preview=result;save.disabled=readOnly()||!result.command;save.textContent=result.command?'Import '+result.command.rows.length+' saved '+(result.command.rows.length===1?'list':'lists'):'Import saved lists';
   results.innerHTML=(result.errors.length?'<ul class="inline-error" role="alert">'+result.errors.map(error=>'<li>'+esc(error)+'</li>').join('')+'</ul>':'')+result.recipes.map(recipe=>`<section class="recipe-import-preview"><h3>${esc(recipe.name)}</h3><p class="settings-note">${esc(recipe.status)} · ${recipe.details.length} ingredients</p><ul>${recipe.details.map(({entry,matched,archived})=>`<li><div><strong>${esc(entry.name)}</strong><small>${esc(entry.category)}${!matched?' · New ingredient':archived?' · Archived catalog item':''}${entry.defaultToAdd?'':' · Optional by default'}</small>${entry.notes?`<p>${esc(entry.notes)}</p>`:''}</div><span>${entry.quantity} ${esc(entry.unit)}</span></li>`).join('')}</ul></section>`).join('');
-  status.textContent=result.errors.length?'Fix the listed issues in the pasted data, then preview again.':result.command?'Review before importing. Your shopping list and existing saved lists will not change.':'These list names already exist. Nothing will be imported.';
+  status.textContent=result.errors.length?'Fix the listed issues in the pasted data, then preview again.':result.command?'Review before importing. Deleted recipes marked for restoration will use the pasted ingredients. Your shopping list and active saved lists will not change.':'These list names already exist. Nothing will be imported.';
  }
  input.oninput=invalidate;
  node.querySelector('[data-recipe-preview]').onclick=()=>{if(!valid()||saving)return;invalidate();try{show(prepare());}catch(error){status.textContent=error.message;}};
