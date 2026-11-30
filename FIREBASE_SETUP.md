@@ -4,6 +4,8 @@
 
 The guest client is gated on two one-time owner confirmations: enable the Anonymous sign-in provider in the existing lists-95c4f project (leave Google enabled), then publish the complete current firestore.rules. Neither needs repeating when sharing a link. Anonymous enablement does not itself grant any data access. No Cloud Function, billing upgrade, service-account secret, public-read wildcard or new index is required.
 
+The owner confirmed enabling Anonymous sign-in. Rules publication for 433d3ed is still awaiting confirmation; keep the guest client local and unreleased until that final step. This is owner confirmation of provider configuration, not an independent production check.
+
 Rules add groceryShares (256-bit random document-ID capabilities, member-created with two-day/two-week expiry capped at fourteen days and irreversible early revocation) and private groceryGuestSessions/ANONYMOUS_UID claims containing only a known share ID. Each guest read/write checks that share's household/environment/expiry/revocation. Guest queries are limited to item/catalog/store records; saved lists, meals, task/account/member data and history collection reads stay denied. Guests may check off/undo, and optionally add/edit shopping items, never catalog/store/list administration or physical deletion. Guest purchase/command records are UID-prefixed and other visitors cannot read them. Owner Google auth is unchanged. All 280 local demo-emulator checks pass, including expiry, revocation, malformed shares, cross-scope denial and add/check-only permissions. The client must remain unreleased until both confirmations; this is not a claim of live publication.
 
 ## Meal Recipe Ingredient Memory
