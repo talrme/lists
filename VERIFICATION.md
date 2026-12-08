@@ -1,5 +1,11 @@
 # Verification — November 29, 2026
 
+## Grocery In Cart Suggestions - December 8, 2026
+
+Shopping suggestions omit category labels and mark active canonical items (including alias matches) as In cart. Duplicate selection retains Increase quantity / Cancel. Household updates refresh the badge without disturbing input focus or keyboard selection. No schema or rules changes.
+
+Verified with synthetic intercepted fixtures: grocery-in-cart.cjs passed at 1366px, 390px and 320px across all four palettes; grocery-keyboard.cjs passed on desktop and phone; 23 focused grocery unit checks passed. Screenshots at 1366px and 390px were inspected for layout. Offline-shell and automatic-update guards passed, including unsaved drafts and pending writes. App107 / worker87 includes the cache-busted styles and modules. No production grocery data was changed by testing.
+
 ## Guest Shopping Release Cleared
 
 The owner confirmed Anonymous Auth enablement, then complete Firestore rules 433d3ed publication, clearing both guest client release gates. These are owner confirmations, not independent production configuration checks. Updated the current contract/setup/user documentation; no additional backend action is required when creating individual links. The prepared App106/worker86 guest implementation is approved for release. Production data remains untouched by tests.

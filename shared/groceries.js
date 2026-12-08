@@ -112,13 +112,21 @@ export function createGroceries({host,getStore,open,close,confirmAction,notify,m
   for(const row of before.values()){forgetQuantity(row.dataset.groceryId);row.remove();}
   for(const [node,rect]of positions)if(node.isConnected){const delta=rect.top-node.getBoundingClientRect().top;if(Math.abs(delta)>1)motion.animate('reorder',node,[{transform:`translateY(${delta}px)`},{transform:'none'}],{duration:180});}
   $('#grocery-empty').hidden=active().length>0;
-  $('#grocery-add').querySelectorAll('input,button').forEach(node=>node.disabled=readOnly());mealPlan.receive(data.rows);icons();
+  $('#grocery-add').querySelectorAll('input,button').forEach(node=>node.disabled=readOnly());updateSuggestionCart();mealPlan.receive(data.rows);icons();
  }
  const groceryInput=$('#grocery-name'),suggestionList=$('#grocery-suggestions');
  groceryInput.setAttribute('role','combobox');groceryInput.setAttribute('aria-autocomplete','list');groceryInput.setAttribute('aria-controls',suggestionList.id);groceryInput.setAttribute('aria-expanded','false');
  suggestionList.setAttribute('role','listbox');suggestionList.setAttribute('aria-label','Grocery suggestions');
  function hideSuggestions(){suggestionList.hidden=true;groceryInput.setAttribute('aria-expanded','false');groceryInput.removeAttribute('aria-activedescendant');suggestionList.querySelectorAll('[aria-selected]').forEach(node=>node.setAttribute('aria-selected','false'));}
- function showSuggestions(){const matches=suggestions(catalog(),groceryInput.value);hideSuggestions();suggestionList.innerHTML=matches.map((item,index)=>`<button type="button" role="option" aria-selected="false" tabindex="-1" id="grocery-suggestion-${index}" data-grocery-suggestion="${esc(item.id)}"><span>${esc(item.name)}</span><small>${esc(item.category)}</small></button>`).join('');suggestionList.hidden=!groceryInput.value.trim()||!matches.length;groceryInput.setAttribute('aria-expanded',String(!suggestionList.hidden));}
+ function updateSuggestionCart(){
+  const ids=new Set(active().map(row=>row.id));
+  for(const button of host.querySelectorAll('[data-grocery-suggestion]')){
+   const inCart=ids.has(activeId({catalogId:button.dataset.grocerySuggestion})),badge=button.querySelector('.grocery-in-cart');
+   if(inCart&&!badge){const tag=document.createElement('strong');tag.className='grocery-in-cart';tag.textContent='In cart';button.append(tag);}
+   else if(!inCart)badge?.remove();
+  }
+ }
+ function showSuggestions(){const matches=suggestions(catalog(),groceryInput.value);hideSuggestions();suggestionList.innerHTML=matches.map((item,index)=>`<button type="button" role="option" aria-selected="false" tabindex="-1" id="grocery-suggestion-${index}" data-grocery-suggestion="${esc(item.id)}"><span>${esc(item.name)}</span></button>`).join('');updateSuggestionCart();suggestionList.hidden=!groceryInput.value.trim()||!matches.length;groceryInput.setAttribute('aria-expanded',String(!suggestionList.hidden));}
  groceryInput.addEventListener('keydown',event=>{
   if(event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.key==='Escape'){if(!suggestionList.hidden){event.preventDefault();event.stopPropagation();hideSuggestions();}return;}
